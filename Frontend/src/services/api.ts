@@ -20,6 +20,7 @@ export class ApiError extends Error {
 }
 let accessToken: string | null = null,
   refreshToken: string | null = null;
+let refreshInFlight: Promise<void> | null = null;
 const TOKEN_KEY = "poultrix.api.refresh";
 async function remember(token: string | null) {
   refreshToken = token;
@@ -47,7 +48,10 @@ export async function request<T>(
       "HTTPS is required for server mode.",
     );
   const controller = new AbortController(),
-    timer = setTimeout(() => controller.abort(), 15000);
+    timer = setTimeout(
+      () => controller.abort(),
+      path.startsWith("/market-prices?") ? 25000 : 15000,
+    );
   try {
     const response = await fetch(config.apiUrl + path, {
       method,
@@ -65,14 +69,20 @@ export async function request<T>(
       refreshToken &&
       path !== "/auth/refresh"
     ) {
-      const session = await request<SessionResponse>(
-        "/auth/refresh",
-        "POST",
-        { refreshToken },
-        false,
-      );
-      accessToken = session.accessToken;
-      await remember(session.refreshToken);
+      if (!refreshInFlight)
+        refreshInFlight = (async () => {
+          const session = await request<SessionResponse>(
+            "/auth/refresh",
+            "POST",
+            { refreshToken },
+            false,
+          );
+          accessToken = session.accessToken;
+          await remember(session.refreshToken);
+        })().finally(() => {
+          refreshInFlight = null;
+        });
+      await refreshInFlight;
       return request<T>(path, method, body, false);
     }
     const value =
@@ -150,13 +160,13 @@ export const api = {
     }
   },
   logout: async () => {
-    try {
-      if (refreshToken)
-        await request("/auth/logout", "POST", { refreshToken }, false);
-    } finally {
-      accessToken = null;
-      await remember(null);
-    }
+    const token = refreshToken;
+    // Clear the old session before awaiting the server. A delayed logout must
+    // never erase credentials established by a subsequent login.
+    accessToken = null;
+    await remember(null);
+    if (token)
+      await request("/auth/logout", "POST", { refreshToken: token }, false);
   },
   workspace: async () =>
     validateWorkspace(await request<Workspace>("/workspace")),

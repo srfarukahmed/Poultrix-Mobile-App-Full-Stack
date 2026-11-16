@@ -1411,7 +1411,7 @@ export default function WorkspaceApp() {
                           <Text style={[styles.label, { marginBottom: 8 }]}>
                             {label} (optional)
                           </Text>
-                          {v && (
+                          {!!v && (
                             <Image
                               source={{ uri: v }}
                               style={{
@@ -1431,7 +1431,7 @@ export default function WorkspaceApp() {
                             >
                               Choose photo
                             </Button>
-                            {v && (
+                            {!!v && (
                               <Button
                                 secondary
                                 small
@@ -1459,7 +1459,7 @@ export default function WorkspaceApp() {
                     );
                   },
                 )}
-              {form && user.role === "Admin" && form.id && (
+              {!!form && user.role === "Admin" && !!form.id && (
                 <Field
                   label="Administrative correction reason"
                   value={form.values.reason}
@@ -1469,7 +1469,7 @@ export default function WorkspaceApp() {
                   multiline
                 />
               )}
-              {modalError && (
+              {!!modalError && (
                 <View style={styles.errorBox}>
                   <Text accessibilityRole="alert" style={styles.error}>
                     {modalError}
@@ -1541,7 +1541,7 @@ export default function WorkspaceApp() {
                 onChange={(v: string) => setConfirm({ ...confirm, value: v })}
               />
             )}
-            {confirm?.error && (
+            {!!confirm?.error && (
               <Text accessibilityRole="alert" style={styles.error}>
                 {confirm.error}
               </Text>

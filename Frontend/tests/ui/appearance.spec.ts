@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 async function enter(page: any, role = "Farmer") {
   await page.goto("/");
   await page.getByRole("button", { name: /^(Try demo|নমুনা দেখুন)$/ }).click();

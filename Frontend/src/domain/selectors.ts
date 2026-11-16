@@ -77,6 +77,11 @@ export const reserved = (s: Workspace, id: string): number =>
     .reduce((a: number, x: Entity) => a + x.quantity, 0);
 export const available = (s: Workspace, p: Entity): number => {
   if (!p) return 0;
+  if (
+    typeof p.availableQuantity === "number" &&
+    Number.isFinite(p.availableQuantity)
+  )
+    return Math.max(0, p.availableQuantity);
   const linkedReserved = p.batchId
     ? s.orders
         .filter(

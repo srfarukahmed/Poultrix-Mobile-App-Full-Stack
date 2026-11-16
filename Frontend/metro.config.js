@@ -7,7 +7,7 @@ config.resolver.blockList = [
   new RegExp(
     "^" +
       escapedRoot +
-      "[/\\\\](dist|test-results|playwright-report)([/\\\\]|$)",
+      "[/\\\\](backend|dist|test-results|playwright-report)([/\\\\]|$)",
   ),
 ];
 module.exports = config;

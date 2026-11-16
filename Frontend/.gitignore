@@ -6,5 +6,5 @@ dist/
 .expo/
 *.log
 
-test-results/
+test-results*/
 playwright-report/

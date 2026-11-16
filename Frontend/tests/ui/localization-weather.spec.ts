@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 import { translate } from "../../src/shared/i18n/translation";
 const mockWeather = (timezone = "Asia/Dhaka") => ({
   timezone,

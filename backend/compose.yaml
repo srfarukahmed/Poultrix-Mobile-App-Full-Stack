@@ -1,0 +1,47 @@
+services:
+  mongo:
+    image: mongo:8.0
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    ports: ["127.0.0.1:27017:27017"]
+    volumes: ["mongo-data:/data/db"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  mongo-init:
+    image: mongo:8.0
+    depends_on:
+      mongo: {condition: service_healthy}
+    entrypoint: ["bash", "-c"]
+    command:
+      - >-
+        mongosh --host mongo:27017 --quiet --eval
+        'try { rs.status(); } catch(e) { rs.initiate({_id:"rs0",members:[{_id:0,host:"mongo:27017"}]}); }
+        while (!db.hello().isWritablePrimary) { sleep(500); }'
+    restart: "no"
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports: ["127.0.0.1:8025:8025", "127.0.0.1:1025:1025"]
+  api:
+    build: .
+    depends_on:
+      mongo-init: {condition: service_completed_successfully}
+    env_file: .env
+    environment:
+      PORT: 5000
+      NODE_ENV: development
+      MONGODB_URI: mongodb://mongo:27017/poultrix?replicaSet=rs0
+      MEDIA_ROOT: /app/storage/media
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+    ports: ["5000:5000"]
+    volumes: ["media-data:/app/storage/media"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5000/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+volumes:
+  mongo-data:
+  media-data:

@@ -173,6 +173,7 @@ export function ProfileScreen({
                 .then(() => {
                   setDraft({ ...draft, currentPassword: "", newPassword: "" });
                   setToast("Changes saved");
+                  signOut();
                 })
                 .catch((error) => setApiError(error.message))
                 .finally(() => {

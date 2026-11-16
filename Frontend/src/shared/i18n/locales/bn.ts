@@ -1,4 +1,47 @@
 const pairs = `
+PDF generation failed. Please try again.|পিডিএফ তৈরি হয়নি। আবার চেষ্টা করুন।
+Unable to access the selected folder.|নির্বাচিত ফোল্ডারে প্রবেশ করা যাচ্ছে না।
+PDF cache is unavailable on this device.|এই ডিভাইসে পিডিএফ সংরক্ষণের অস্থায়ী স্থান পাওয়া যাচ্ছে না।
+PDF sharing is unavailable on this device.|এই ডিভাইসে পিডিএফ শেয়ার করা যাচ্ছে না।
+
+DAM|কৃষি বিপণন অধিদপ্তর
+TCB|টিসিবি
+Dhaka · Trading Corporation of Bangladesh|ঢাকা · ট্রেডিং কর্পোরেশন অব বাংলাদেশ
+Dhaka city markets · Retail|ঢাকা মহানগরীর বাজার · খুচরা
+Latest available report · selected date not published|সর্বশেষ পাওয়া প্রতিবেদন · নির্বাচিত তারিখের দর প্রকাশিত হয়নি
+
+Official market prices|সরকারি বাজারদর
+Dhaka · Department of Agricultural Marketing|ঢাকা · কৃষি বিপণন অধিদপ্তর
+Karwan Bazar|কারওয়ান বাজার
+Mirpur 1 Number Bazar|মিরপুর ১ নম্বর বাজার
+New Market|নিউ মার্কেট
+Dhaka Sadar|ঢাকা সদর
+Report date (YYYY-MM-DD)|প্রতিবেদনের তারিখ (YYYY-MM-DD)
+Load official prices|সরকারি বাজারদর দেখুন
+Loading official prices…|সরকারি বাজারদর আসছে…
+Choose a valid date up to today in Bangladesh.|বাংলাদেশের আজকের তারিখ পর্যন্ত একটি সঠিক তারিখ দিন।
+Official prices are unavailable. Try again later or open the source website.|সরকারি বাজারদর এখন পাওয়া যাচ্ছে না। পরে চেষ্টা করুন অথবা উৎসের ওয়েবসাইট খুলুন।
+Saved report · source currently unavailable|সংরক্ষিত প্রতিবেদন · উৎসে এখন সংযোগ পাওয়া যাচ্ছে না
+Historical report · not today’s price|পুরোনো প্রতিবেদন · আজকের বাজারদর নয়
+Retrieved|সংগ্রহের সময়
+No prices published for this market, date and price type. Try another date or market.|এই বাজার, তারিখ ও দরের ধরনের কোনো মূল্য প্রকাশিত হয়নি। অন্য তারিখ বা বাজার বেছে নিন।
+Connect the backend to load official prices. Demo prices are sample reference records.|সরকারি বাজারদর পেতে সার্ভারে সংযোগ দিন। ডেমোর দামগুলো নমুনা তথ্য।
+Published market observations; actual shop prices may differ.|প্রকাশিত বাজারদর; দোকানের প্রকৃত দাম আলাদা হতে পারে।
+Open official source ↗|সরকারি উৎস খুলুন ↗
+Admin reference prices|প্রশাসকের দেওয়া বাজারদর
+Farm-raised Hen|খামারের মুরগি
+Egg Farm Red|খামারের লাল ডিম
+Beef|গরুর মাংস
+Mutton|খাসির মাংস
+Kg|কেজি
+KG|কেজি
+kg|কেজি
+Hali|হালি
+Dozen|ডজন
+Litre|লিটার
+Liter|লিটার
+Packet|প্যাকেট
+Piece|পিস
 Server feed units must be updated to bags.|সার্ভারে খাদ্যের একক বস্তায় হালনাগাদ করতে হবে।
 Unsupported feed unit format.|খাদ্যের এই একক সমর্থিত নয়।
 bags feed|বস্তা খাদ্য

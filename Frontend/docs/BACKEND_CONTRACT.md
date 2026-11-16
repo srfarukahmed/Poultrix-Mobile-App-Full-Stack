@@ -1,6 +1,6 @@
 # Poultrix API contract
 
-The frontend supports an Express/MongoDB backend through `src/services/api.ts`. No server is delivered in this project. All endpoints below are relative to `EXPO_PUBLIC_API_BASE_URL`.
+The frontend connects through `src/services/api.ts` to the included Express/TypeScript/MongoDB server in the sibling `backend/` folder. All endpoints below are relative to `EXPO_PUBLIC_API_BASE_URL`. See `../../backend/README.md` for database, environment and startup instructions.
 
 ## Common HTTP behavior
 
@@ -22,7 +22,7 @@ The frontend supports an Express/MongoDB backend through `src/services/api.ts`. 
 | `POST /auth/recover`  | `{email}`                       | `{message}`; do not disclose account existence |
 | `POST /auth/password` | `{currentPassword,newPassword}` | 204 or JSON acknowledgment                     |
 
-Public registration accepts Farmer, Seller or Buyer only. Admin provisioning is a separate authorized process. Hash and verify passwords on the server, rate-limit authentication/recovery, revoke refresh sessions on logout and implement refresh-token rotation.
+Public registration accepts Farmer, Seller or Buyer only. Admin provisioning is a separate CLI process. The server hashes passwords with scrypt, rate-limits authentication/recovery, rotates refresh tokens, and revokes sessions on logout or credential changes. Password reset uses the additional `POST /auth/reset` endpoint with `{token,newPassword}`; the backend serves the recovery form at `/reset-password`.
 
 ```ts
 interface SessionResponse {
@@ -112,7 +112,7 @@ Keep private provider keys on the server. Apply caching, appropriate licensing a
 
 ## Acceptance checks before production
 
-Connect the actual backend, test all four roles on different devices, verify authorization and transaction conflicts, configure payment and recovery services if required, verify native location/media permissions, and replace demonstration assumptions with the organization’s operating rules. The delivered test suite checks client workflows and mocked API behavior; it does not certify a production server.
+The included backend is tested against a real isolated MongoDB replica set, and live browser tests connect this frontend to Express and MongoDB. Before deployment, configure the target database, HTTPS, SMTP, storage and backups; verify roles and native permissions on physical devices. Payment entries remain manual records. See `BACKEND_VERIFICATION.md` for the checks completed and their limits.
 
 ## Bag units, active status and batch reports
 
@@ -123,3 +123,18 @@ Active-batch dashboard costs allocate consumed feed by `cost / received bags` an
 An active batch is open and assigned to an Available shed. Cleaning/Inactive sheds exclude the batch from active dashboard/report totals without deleting its birds, logs or lifetime financial calculation. Existing occupied sheds may be paused; new batch placement still requires an Available shed, and capacity/reference checks remain.
 
 Profit/loss is batch-linked earned revenue minus placement, consumed feed, administered medicine and manually allocated expenses. Reports expose active/all/single-batch scopes and separate profit/loss amounts. Preserve kg legacy data during migration: only explicit lot kg/bag ratios can convert old consumption. Unresolved lots retain `feedKg` or `quantityKg` and `feedUnit: kg-legacy` until corrected. Server migrations must be authoritative and transactional before returning `feedUnitVersion: 2`.
+
+## Official commodity prices
+
+All four authenticated roles may read:
+
+- `GET /market-prices/markets`: `{district:"Dhaka",markets:[{id,name,nameBn}]}`.
+- `GET /market-prices?market=263&date=2025-01-15&basis=retail`: an official report.
+
+The report contains `source`, `sourceUrl`, `market`, `district`, `date`, `basis`, `currency:"BDT"`, `fetchedAt`, `stale`, `status:"published"|"no_data"`, and `prices:[{commodity,group,unit,minimum,maximum}]`. Prices come only from the selected public DAM daily report. Supported market IDs: 263, 262, 615, 255 (Dhaka). Only retail and wholesale bases are accepted. Invalid/impossible/future dates return 422. A missing published report returns `no_data` with an empty array; an unavailable or changed source returns 503 `PRICE_SOURCE_UNAVAILABLE` unless a saved report under 24 hours old is available, in which case `stale:true` is returned with its original retrieval time. Manual admin reference records remain in `workspace.prices` and are not merged with this feed.
+
+The source is a free public report adapter, not a documented official JSON API. Source availability and publication dates are external dependencies. See the root README for caching, limits and live-check commands.
+
+## DAM + TCB persistence update
+
+`source=dam` remains the default. `source=tcb` supports only `market=dhaka-city` (or omitted market) and `basis=retail`. Both sources are read-only for all authenticated roles. Reports add `sourceId`, `requestedDate` and `availability: fresh|not_published|source_unavailable`; TCB may also include `documentUrl`. Actual `date` and `fetchedAt` are preserved during fallback. Published source observations are stored outside the workspace in `marketreports`. This persistent fallback replaces the earlier memory-only 24-hour limitation; older dates always remain labelled historical. Normal server startup enables hourly synchronization of the two default retail selections. Source certificate, extraction and publication limits are documented in the root README and VERIFICATION.md.

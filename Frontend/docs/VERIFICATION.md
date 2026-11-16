@@ -45,7 +45,7 @@ Rechecked on 16 November 2026 on Windows, Node.js 24.13.0.
 
 - UI automation uses Chromium / React Native Web. Android/iOS bundles compile, but a physical phone and APK/IPA installation were not tested.
 - Android PDF saving uses the system folder picker and Storage Access Framework. iOS uses native sharing/Save to Files. These device save flows, native hardware Back, media permissions, geolocation and sharing require physical-device verification.
-- API tests mock HTTP responses. No backend, real payment transfer, SMS recovery, remote push or live market-price feed is deployed.
+- This report preserves the earlier frontend checks. The current release includes a real Express/MongoDB backend; see BACKEND_VERIFICATION.md for its integration results. Real payment transfers, SMS, remote push and a live market-price feed remain unconnected.
 - Financial totals use recorded data and batch allocations. Shared/unrecorded expenses and unallocated feed wastage are not guessed. Closing a batch does not make the application a certified accounting system.
 - Static UI text is localized; credentials, identifiers, emails and external/user-entered records retain their stored values where accuracy requires it. AM/PM remains uppercase English in both languages.
 

@@ -11,7 +11,11 @@
     "test": "tsx --test tests/*.test.mts",
     "build:web": "expo export --platform web",
     "test:ui": "playwright test",
-    "build:all": "expo export --platform all"
+    "build:all": "expo export --platform all",
+    "backend:dev": "npm run dev --prefix ../backend",
+    "backend:build": "npm run build --prefix ../backend",
+    "backend:test": "npm test --prefix ../backend",
+    "check:all": "npm run check && npm run check --prefix ../backend"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

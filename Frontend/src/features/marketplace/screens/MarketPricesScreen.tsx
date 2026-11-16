@@ -2,15 +2,8 @@ import { Linking, Pressable, View } from "react-native";
 import { Text } from "../../../app/providers/LocaleProvider";
 import type { WorkspaceController } from "../../../app/WorkspaceController";
 import { money, today } from "../../../domain";
-import {
-  Button,
-  Card,
-  Empty,
-  Field,
-  Icon,
-  MiniBars,
-  Pill,
-} from "../../../shared/ui";
+import { OfficialPrices } from "../components/OfficialPrices";
+import { Button, Card, Empty, Field, MiniBars, Pill } from "../../../shared/ui";
 export function MarketPricesScreen({
   C,
   db,
@@ -52,15 +45,8 @@ export function MarketPricesScreen({
           </Button>
         ),
       )}
-      <View style={styles.notice}>
-        <Icon name="information-circle-outline" color={C.orange} />
-        <Text
-          style={{ flex: 1, color: C.orange, fontSize: 12, lineHeight: 19 }}
-        >
-          No live price API is connected. Only admin-entered reference records
-          appear here. Prices are not guaranteed transaction prices.
-        </Text>
-      </View>
+      <OfficialPrices C={C} styles={styles} notify={notify} />
+      <Text style={styles.h3}>Admin reference prices</Text>
       <Field
         label="Search product, market or date"
         value={search}
