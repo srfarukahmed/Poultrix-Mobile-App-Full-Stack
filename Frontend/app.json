@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "Poultrix",
+    "slug": "poultrix",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.poultrix.mobile"
+    },
+    "web": {
+      "bundler": "metro",
+      "name": "Poultrix"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a profile, product or farm record photo."
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Poultrix to show local weather for your selected location."
+        }
+      ],
+      "expo-font"
+    ],
+    "backgroundColor": "#EAF5FC"
+  }
+}
