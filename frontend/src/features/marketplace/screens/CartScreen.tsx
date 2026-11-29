@@ -1,10 +1,11 @@
+import {useState} from "react";
 import { View } from "react-native";
 import type { WorkspaceController } from "../../../app/WorkspaceController";
 import { Text } from "../../../app/providers/LocaleProvider";
 import { cartChange, checkout, money } from "../../../domain";
 import { Button, Card, Empty, Field } from "../../../shared/ui";
 export function CartScreen({
-  act,
+  act, setDb, notify, pendingRequest,
   db,
   draft,
   go,
@@ -14,8 +15,9 @@ export function CartScreen({
   user,
 }: Pick<
   WorkspaceController,
-  "act" | "db" | "draft" | "go" | "pageTitle" | "setDraft" | "styles" | "user"
+  "setDb" | "notify" | "pendingRequest" | "act" | "db" | "draft" | "go" | "pageTitle" | "setDraft" | "styles" | "user"
 >) {
+  const [checkingOut,setCheckingOut]=useState(false);
   if (user.role !== "Buyer") return <Empty title="Buyer access only" />;
   const rows = db.cart.filter((x: any) => x.owner === user.id);
   const total = rows.reduce(
@@ -111,14 +113,13 @@ export function CartScreen({
             transferred by this frontend.
           </Text>
           <Button
+            disabled={checkingOut || pendingRequest.current}
             onPress={() => {
-              if (
-                act(
-                  () => checkout(db, user, draft.delivery ?? user.address),
-                  "Orders placed",
-                )
-              )
-                go("Orders");
+              try{
+                const next=checkout(db,user,draft.delivery ?? user.address);
+                setCheckingOut(true);
+                setDb(next,(saved,error)=>{setCheckingOut(false);if(saved)go("Orders");else notify(error || "The server could not complete this request.");});
+              }catch(error){notify(error instanceof Error?error.message:"Check the submitted information.");}
             }}
             icon="checkmark"
           >
