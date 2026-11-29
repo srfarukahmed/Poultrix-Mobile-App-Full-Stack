@@ -1,0 +1,23 @@
+# Private configuration and signing files
+.env
+.env.*
+!.env.example
+!.env.production.example
+**/.credentials/
+*.keystore
+*.jks
+# Generated files
+**/node_modules/
+**/dist/
+**/.expo/
+**/.cache/
+**/storage/
+**/android/
+**/ios/
+**/.vercel/
+**/test-results*/
+**/playwright-report/
+*.log
+*.apk
+*.aab
+*.zip

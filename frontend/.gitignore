@@ -8,3 +8,10 @@ dist/
 
 test-results*/
 playwright-report/
+
+android/
+ios/
+.credentials/
+*.keystore
+*.jks
+
