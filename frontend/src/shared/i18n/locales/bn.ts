@@ -1034,6 +1034,45 @@ source|উৎস
 Could not load workspace.|কর্মক্ষেত্র খোলা যায়নি।
 Local data could not be loaded. Export or clear browser storage before resetting.|স্থানীয় তথ্য খোলা যায়নি। পুনঃস্থাপনের আগে তথ্য রপ্তানি করুন।
 Changes could not be saved. Storage may be full. Export your records before closing.|তথ্য সংরক্ষিত হয়নি। যন্ত্রের জায়গা পূর্ণ হতে পারে। বন্ধ করার আগে তথ্য রপ্তানি করুন।
+Edit profile|প্রোফাইল সম্পাদনা
+Business identity reviewed|ব্যবসায়িক পরিচয় যাচাইকৃত
+Identity review pending|পরিচয় যাচাই অপেক্ষমাণ
+Account details|অ্যাকাউন্টের তথ্য
+Not added|যোগ করা হয়নি
+Security|নিরাপত্তা
+Display language|প্রদর্শনের ভাষা
+Session|সেশন
+Google sign-in|গুগল দিয়ে প্রবেশ
+Connect Google|গুগল যুক্ত করুন
+Google account connected|গুগল অ্যাকাউন্ট যুক্ত হয়েছে
+Connected|যুক্ত
+Manage profile|প্রোফাইল পরিচালনা
+In-app alerts|অ্যাপের বিজ্ঞপ্তি
+Enable in-app notifications|অ্যাপের বিজ্ঞপ্তি চালু করুন
+Data & reports|তথ্য ও প্রতিবেদন
+Workspace|কর্মক্ষেত্র
+Server mode|সার্ভার সংস্করণ
+Demo mode|পরীক্ষামূলক সংস্করণ
+Administration|প্রশাসন
+App version|অ্যাপের সংস্করণ
+Load more|আরও দেখুন
+Saving…|সংরক্ষণ হচ্ছে…
+Profile could not be saved. Please try again.|প্রোফাইল সংরক্ষিত হয়নি। আবার চেষ্টা করুন।
+Continue with Google|গুগল দিয়ে চালিয়ে যান
+Signing in…|প্রবেশ করা হচ্ছে…
+Google setup required|গুগল সংযোগ প্রস্তুত হয়নি
+Google sign-in requires the installed APK.|গুগল দিয়ে প্রবেশ করতে ইনস্টল করা অ্যাপ ব্যবহার করুন।
+Unable to load Google sign-in.|গুগল সংযোগ চালু করা যায়নি।
+Google sign-in could not be completed.|গুগল দিয়ে প্রবেশ সম্পন্ন হয়নি।
+Google sign-in is not configured.|গুগল সংযোগ প্রস্তুত হয়নি।
+Select a role to create your Google account.|গুগল অ্যাকাউন্ট তৈরির জন্য ভূমিকা নির্বাচন করুন।
+Sign in with your password, then connect Google from your profile.|পাসওয়ার্ড দিয়ে প্রবেশ করে প্রোফাইল থেকে গুগল যুক্ত করুন।
+Google sign-in expired. Please try again.|গুগল প্রবেশের সময় শেষ হয়েছে। আবার চেষ্টা করুন।
+Sign in with your password and connect Google from your profile first.|পাসওয়ার্ড দিয়ে প্রবেশ করে প্রোফাইল থেকে গুগল যুক্ত করুন।
+Create an account and choose Farmer, Seller or Buyer first.|প্রথমে অ্যাকাউন্ট তৈরি করে ভূমিকা নির্বাচন করুন।
+Google sign-in is not configured yet.|গুগল সংযোগ প্রস্তুত হয়নি।
+Google sign-in could not be verified.|গুগল পরিচয় যাচাই করা যায়নি।
+The active account changed.|সক্রিয় অ্যাকাউন্ট পরিবর্তিত হয়েছে।
 `;
 export const bn: Record<string, string> = Object.fromEntries(
   pairs
