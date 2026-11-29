@@ -2,6 +2,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { randomUUID, createHmac, timingSafeEqual } from "node:crypto";
 import sharp from "sharp";
+import mongoose from "mongoose";
+import { pipeline } from "node:stream/promises";
+import { Readable } from "node:stream";
 import { z } from "zod";
 import { Media } from "../../db/models.js";
 import type { Config } from "../../config.js";
@@ -54,10 +57,19 @@ export async function uploadMedia(
   }
   const id = randomUUID(),
     file = `${id}.jpg`;
+  if(config.MEDIA_STORAGE==="mongo"){
+    const bucket=new mongoose.mongo.GridFSBucket(mongoose.connection.db!,{bucketName:"media_blobs"});
+    const upload=bucket.openUploadStream(file,{metadata:{owner,mime:"image/jpeg"}});
+    try{await pipeline(Readable.from([data]),upload);}
+    catch(error){await upload.abort().catch(()=>{});throw error;}
+    try{await Media.create({_id:id,owner,file,mime:"image/jpeg",storage:"mongo",gridId:String(upload.id)});}
+    catch(error){await bucket.delete(upload.id).catch(()=>{});throw error;}
+    return {url:signedMediaUrl(id,config)};
+  }
   await fs.mkdir(config.MEDIA_ROOT, { recursive: true });
   await fs.writeFile(path.join(config.MEDIA_ROOT, file), data, { flag: "wx" });
   try {
-    await Media.create({ _id: id, owner, file, mime: "image/jpeg" });
+    await Media.create({ _id: id, owner, file, mime: "image/jpeg",storage:"disk" });
   } catch (error) {
     await fs.unlink(path.join(config.MEDIA_ROOT, file));
     throw error;
@@ -125,5 +137,13 @@ export async function mediaFile(
   );
   const row = await Media.findById(id).lean();
   assert(row, "Image not found.", 404);
+  if(row.storage==="mongo"){
+    assert(row.gridId && mongoose.isValidObjectId(row.gridId),"Image not found.",404);
+    const objectId=new mongoose.mongo.ObjectId(row.gridId);
+    const bucket=new mongoose.mongo.GridFSBucket(mongoose.connection.db!,{bucketName:"media_blobs"});
+    const exists=await bucket.find({_id:objectId}).limit(1).next();
+    assert(exists,"Image not found.",404);
+    return {stream:bucket.openDownloadStream(objectId),mime:row.mime};
+  }
   return { file: path.join(config.MEDIA_ROOT, row.file), mime: row.mime };
 }

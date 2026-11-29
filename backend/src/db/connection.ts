@@ -65,6 +65,8 @@ export function accountDto(a: Record<string, any>): User {
     address: a.address || "",
     business: a.business || "",
     photo: a.photo,
+    signInMethod: a.googleOnly ? "google" : "password",
+    googleConnected: a.googleConnected === true,
     notifications: a.notifications !== false,
   };
 }

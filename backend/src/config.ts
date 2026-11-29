@@ -15,11 +15,13 @@ const envSchema = z.object({
   ACCESS_TOKEN_MINUTES: z.coerce.number().int().min(1).max(60).default(15),
   REFRESH_TOKEN_DAYS: z.coerce.number().int().min(1).max(90).default(30),
   MEDIA_ROOT: z.string().default("./storage/media"),
+  MEDIA_STORAGE: z.enum(["mongo","disk"]).default("mongo"),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(1025),
   SMTP_SECURE: z.enum(["true", "false"]).default("false"),
   SMTP_USER: z.string().optional(),
   SMTP_PASSWORD: z.string().optional(),
+  GOOGLE_CLIENT_IDS: z.string().default(""),
   MAIL_FROM: z.string().default("Poultrix <no-reply@poultrix.local>"),
   RESET_PASSWORD_URL: z.url().optional(),
 });
@@ -47,6 +49,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     throw new Error("Production reset links must use HTTPS.");
   return {
     ...v,
+    googleClientIds: v.GOOGLE_CLIENT_IDS.split(",").map(s => s.trim()).filter(Boolean),
     MEDIA_ROOT: path.resolve(v.MEDIA_ROOT),
     origins: v.CORS_ORIGINS.split(",")
       .map((s) => s.trim())

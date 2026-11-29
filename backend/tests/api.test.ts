@@ -18,6 +18,7 @@ import { loadConfig, type Config } from "../src/config.js";
 import { connectDatabase } from "../src/db/connection.js";
 import {
   Accounts,
+  GoogleChallenges,
   Records,
   Meta,
   Sessions,
@@ -27,6 +28,7 @@ import {
   MailJobs,
 } from "../src/db/models.js";
 import { seedDemo } from "../src/scripts/provision.js";
+import {signImages} from "../src/modules/workspace/snapshot.js";
 import {
   saveRecord,
   cartChange,
@@ -62,7 +64,10 @@ before(
 );
 beforeEach(async () => {
   assert.match(mongoose.connection.name, /^poultrix_test_/);
+  await mongoose.connection.db!.collection("media_blobs.files").deleteMany({});
+  await mongoose.connection.db!.collection("media_blobs.chunks").deleteMany({});
   for (const model of [
+    GoogleChallenges,
     MarketReports,
     Records,
     Accounts,
@@ -1132,4 +1137,82 @@ test("SMTP outbox worker delivers only to a local test sink and marks the job se
     for (const socket of sockets) socket.destroy();
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
+});
+
+test("Google sign-in verifies proof, consumes the nonce once and cannot grant or change Admin roles", async () => {
+  let nonce=""; let verified=true;
+  const googleApp=createApp({...config,googleClientIds:["test.apps.googleusercontent.com"]},undefined,async(_token,audience)=>{
+    assert.deepEqual(audience,["test.apps.googleusercontent.com"]);
+    return {sub:"google-new-account-1",email:"google-new@example.com",emailVerified:verified,name:"Google Farmer",nonce};
+  });
+  const proof=async()=>{
+    const r=await request(googleApp).post("/api/v1/auth/google/challenge").send({});
+    assert.equal(r.status,200);nonce=r.body.nonce;
+    return {idToken:"g".repeat(120),challengeId:r.body.challengeId};
+  };
+  const first=await proof();
+  let result=await request(googleApp).post("/api/v1/auth/google").send({...first,role:"Farmer"});
+  assert.equal(result.status,200,JSON.stringify(result.body));assert.equal(result.body.user.role,"Farmer");assert.equal(result.body.user.signInMethod,"google");
+  assert.equal(result.body.user.googleConnected,true);assert.ok(!JSON.stringify(result.body.workspace).includes("google-new-account-1"));
+  assert.equal((await request(googleApp).post("/api/v1/auth/google").send({...first,role:"Farmer"})).status,401);
+  result=await request(googleApp).post("/api/v1/auth/google").send({...await proof(),role:"Seller"});
+  assert.equal(result.status,200);assert.equal(result.body.user.role,"Farmer");
+  assert.equal((await request(googleApp).post("/api/v1/auth/google").send({...await proof(),role:"Admin"})).status,422);
+  verified=false;
+  assert.equal((await request(googleApp).post("/api/v1/auth/google").send({...await proof(),role:"Buyer"})).status,401);
+  verified=true;
+  const mismatch=await proof();nonce="f".repeat(64);
+  assert.equal((await request(googleApp).post("/api/v1/auth/google").send(mismatch)).status,401);
+});
+
+test("Google email does not auto-link an existing account; linking requires current password and matching identity",async()=>{
+  const googleApp=createApp({...config,googleClientIds:["test.apps.googleusercontent.com"]},undefined,async()=>identity);
+  const identity={sub:"google-existing-user",email:"faruk@user.com",emailVerified:true,name:"Faruk",nonce:""};
+  const proof=async()=>{const r=await request(googleApp).post("/api/v1/auth/google/challenge").send({});identity.nonce=r.body.nonce;return {idToken:"g".repeat(120),challengeId:r.body.challengeId};};
+  const existing=await request(googleApp).post("/api/v1/auth/google").send({...await proof(),role:"Farmer"});
+  assert.equal(existing.status,409);assert.equal(existing.body.error.code,"GOOGLE_LINK_REQUIRED");
+  const user=await login();
+  const bad=await request(googleApp).post("/api/v1/auth/google/link").set(bearer(user.accessToken)).send({...await proof(),currentPassword:"incorrect"});
+  assert.equal(bad.status,401);
+  const linked=await request(googleApp).post("/api/v1/auth/google/link").set(bearer(user.accessToken)).send({...await proof(),currentPassword:demoPassword});
+  assert.equal(linked.status,204,JSON.stringify(linked.body));
+  const signed=await request(googleApp).post("/api/v1/auth/google").send(await proof());
+  assert.equal(signed.status,200);assert.equal(signed.body.user.id,user.user.id);assert.equal(signed.body.user.role,"Farmer");
+  await Accounts.updateOne({_id:user.user.id},{$set:{status:"Suspended"}});
+  assert.equal((await request(googleApp).post("/api/v1/auth/google").send(await proof())).status,403);
+});
+
+test("unconfigured Google auth is explicit and does not create a pretend session",async()=>{
+  const result=await request(app).post("/api/v1/auth/google/challenge").send({});
+  assert.equal(result.status,503);assert.equal(result.body.error.code,"GOOGLE_NOT_CONFIGURED");
+  const providers=await request(app).get("/api/v1/auth/providers");
+  assert.equal(providers.status,200);assert.equal(providers.body.google.enabled,false);assert.equal(providers.body.google.clientId,null);
+});
+
+test("images persist in GridFS, decode correctly after API recreation and refresh only for authorized users",async()=>{
+  const owner=await login();
+  const bytes=await sharp({create:{width:24,height:18,channels:3,background:"#88ccff"}}).png().toBuffer();
+  const uploaded=await request(app).post("/api/v1/media").set(bearer(owner.accessToken)).send({base64:bytes.toString("base64"),mimeType:"image/png",fileName:"test.png"});
+  assert.equal(uploaded.status,201,JSON.stringify(uploaded.body));const url=new URL(uploaded.body.url),id=url.pathname.split("/").at(-1)!;
+  const meta=await Media.findById(id).lean();assert.equal(meta?.storage,"mongo");assert.ok(meta?.gridId);
+  assert.equal(await mongoose.connection.db!.collection("media_blobs.files").countDocuments(),1);
+  assert.equal(await fs.stat(path.join(config.MEDIA_ROOT,`${id}.jpg`)).then(()=>true).catch(()=>false),false);
+  const restarted=createApp(config);
+  const image=await request(restarted).get(url.pathname+url.search);assert.equal(image.status,200);
+  const decoded=await sharp(image.body).metadata();assert.equal(decoded.format,"jpeg");assert.equal(decoded.width,24);assert.equal(decoded.height,18);
+  const refreshed=await request(restarted).get(`/api/v1/media/${id}/url`).set(bearer(owner.accessToken));assert.equal(refreshed.status,200);
+  const buyer=await login("buyer");
+  assert.equal((await request(restarted).get(`/api/v1/media/${id}/url`).set(bearer(buyer.accessToken))).status,403);
+  assert.equal((await request(restarted).get(`/api/v1/media/${id}/url`)).status,401);
+  const signed=signImages({photo:`media://${id}`,notes:`media://${id}`,nested:{description:`media://${id}`}},config);
+  assert.match(signed.photo,/signature=/);assert.equal(signed.notes,`media://${id}`);assert.equal(signed.nested.description,`media://${id}`);
+});
+
+test("legacy disk images remain readable when new image storage uses GridFS",async()=>{
+  const owner=await login();const diskApp=createApp({...config,MEDIA_STORAGE:"disk"});
+  const bytes=await sharp({create:{width:8,height:8,channels:3,background:"#ffffff"}}).png().toBuffer();
+  const upload=await request(diskApp).post("/api/v1/media").set(bearer(owner.accessToken)).send({base64:bytes.toString("base64"),mimeType:"image/png",fileName:"legacy.png"});
+  assert.equal(upload.status,201);const url=new URL(upload.body.url);const id=url.pathname.split("/").at(-1)!;
+  await Media.updateOne({_id:id},{$unset:{storage:1}});
+  assert.equal((await request(app).get(url.pathname+url.search)).status,200);
 });

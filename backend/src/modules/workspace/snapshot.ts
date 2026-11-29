@@ -10,13 +10,13 @@ export function signedMediaUrl(id: string, config: Config) {
     .digest("hex");
   return `${config.PUBLIC_BASE_URL}/api/v1/media/${id}?expires=${expires}&signature=${signature}`;
 }
-export function signImages<T>(value: T, config: Config): T {
-  if (Array.isArray(value)) return value.map((v) => signImages(v, config)) as T;
+export function signImages<T>(value: T, config: Config, field?:string): T {
+  if (Array.isArray(value)) return value.map((v) => signImages(v, config,field)) as T;
   if (value && typeof value === "object")
     return Object.fromEntries(
-      Object.entries(value).map(([k, v]) => [k, signImages(v, config)]),
+      Object.entries(value).map(([k, v]) => [k, signImages(v, config,k)]),
     ) as T;
-  if (typeof value === "string" && /^media:\/\/[a-f0-9-]{36}$/.test(value))
+  if (field === "photo" && typeof value === "string" && /^media:\/\/[a-f0-9-]{36}$/.test(value))
     return signedMediaUrl(value.slice(8), config) as T;
   return value;
 }

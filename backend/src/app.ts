@@ -7,6 +7,7 @@ import helmet from "helmet";
 import cors from "cors";
 import { rateLimit } from "express-rate-limit";
 import { randomUUID } from "node:crypto";
+import {pipeline} from "node:stream/promises";
 import mongoose from "mongoose";
 import { ZodError } from "zod";
 import type { Config } from "./config.js";
@@ -16,7 +17,10 @@ import { uploadMedia, mediaFile } from "./modules/media/service.js";
 import { HttpError } from "./lib/errors.js";
 import { MARKETS } from "./modules/market/service.js";
 import { MarketHub } from "./modules/market/hub.js";
-export function createApp(config: Config, marketPrices = new MarketHub()) {
+import { GoogleAuthService, type GoogleVerifier } from "./modules/auth/google.js";
+import { Media } from "./db/models.js";
+import { signedMediaUrl } from "./modules/workspace/snapshot.js";
+export function createApp(config: Config, marketPrices = new MarketHub(), googleVerifier?:GoogleVerifier) {
   const app = express();
   app.disable("x-powered-by");
   if (config.TRUST_PROXY_HOPS) app.set("trust proxy", config.TRUST_PROXY_HOPS);
@@ -76,6 +80,11 @@ export function createApp(config: Config, marketPrices = new MarketHub()) {
     res.json({ status: "ready" });
   });
   const router = express.Router();
+  router.get("/auth/providers",(_req,res)=>res.json({google:{enabled:config.googleClientIds.length>0,clientId:config.googleClientIds[0] || null}}));
+  const google = new GoogleAuthService(config,auth,googleVerifier);
+  router.post("/auth/google/challenge",limit(30),async(_req,res)=>res.json(await google.challenge()));
+  router.post("/auth/google",limit(30),async(req,res)=>res.json(await google.login(req.body)));
+  router.post("/auth/google/link",protect,limit(15),async(req,res)=>{await google.link(principal(res).account._id,req.body);res.sendStatus(204);});
   router.get("/market-prices/markets", protect, (_req, res) =>
     res.json({ district: "Dhaka", markets: MARKETS }),
   );
@@ -123,6 +132,26 @@ export function createApp(config: Config, marketPrices = new MarketHub()) {
       .status(201)
       .json(await uploadMedia(principal(res).account._id, req.body, config)),
   );
+  router.get("/media/:id/url",protect,async(req,res)=>{
+    const id=String(req.params.id);
+    if(!/^[a-f0-9-]{36}$/.test(id))throw new HttpError(422,"VALIDATION","Invalid image reference.");
+    const own=await Media.exists({_id:id,owner:principal(res).account._id});
+    if(!own){
+      const visible=await workspace.read(principal(res));
+      const contains=(value:unknown):boolean=>{
+        if(Array.isArray(value))return value.some(contains);
+        if(!value || typeof value!=="object")return false;
+        return Object.entries(value).some(([key,v])=>{
+          if(key==="photo" && typeof v==="string"){
+            try{return new URL(v).pathname===`/api/v1/media/${id}`;}catch{return false;}
+          }
+          return typeof v==="object" && contains(v);
+        });
+      };
+      if(!contains(visible))throw new HttpError(403,"FORBIDDEN","Image is not available to this account.");
+    }
+    res.json({url:signedMediaUrl(id,config)});
+  });
   router.get("/media/:id", async (req, res) => {
     const item = await mediaFile(
       String(req.params.id),
@@ -131,7 +160,9 @@ export function createApp(config: Config, marketPrices = new MarketHub()) {
       config,
     );
     res.set("Cache-Control", "private, max-age=60");
-    res.type(item.mime).sendFile(item.file, { dotfiles: "allow" });
+    res.type(item.mime);
+    if(item.stream)await pipeline(item.stream,res);
+    else res.sendFile(item.file!, { dotfiles: "allow" });
   });
   app.use("/api/v1", router);
   app.get("/reset-password", (req, res) => {
@@ -152,6 +183,7 @@ export function createApp(config: Config, marketPrices = new MarketHub()) {
       .json({ error: { code: "NOT_FOUND", message: "Endpoint not found." } }),
   );
   app.use((error: any, req: Request, res: Response, _next: NextFunction) => {
+    if(res.headersSent){_next(error);return;}
     let status = 500,
       code = "INTERNAL_ERROR",
       message = "The server could not complete this request.",

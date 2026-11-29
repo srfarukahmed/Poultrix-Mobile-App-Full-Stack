@@ -16,6 +16,9 @@ export interface Account {
   passwordHash: string;
   authVersion: number;
   createdAt: Date;
+  googleSub?: string;
+  googleOnly?: boolean;
+  googleConnected?: boolean;
 }
 const accountSchema = new Schema<Account>(
   {
@@ -37,10 +40,18 @@ const accountSchema = new Schema<Account>(
     passwordHash: { type: String, required: true, select: false },
     authVersion: { type: Number, default: 0, select: false },
     createdAt: { type: Date, default: Date.now },
+    googleSub: { type: String, select: false },
+    googleOnly: { type:Boolean,default:false },
+    googleConnected: { type:Boolean,default:false },
   },
   { versionKey: false },
 );
+accountSchema.index({ googleSub: 1 }, { unique: true, partialFilterExpression: { googleSub: { $type: "string" } } });
 export const Accounts = model<Account>("Account", accountSchema);
+export const GoogleChallenges = model("GoogleChallenge",new Schema({
+  _id: stringId, nonceHash: { type:String, required:true }, expiresAt: {type:Date,required:true},
+},{versionKey:false}));
+GoogleChallenges.schema.index({expiresAt:1},{expireAfterSeconds:0});
 export interface StoredRecord {
   kind: string;
   key: string;
@@ -139,6 +150,8 @@ export const Media = model(
       owner: { type: String, required: true },
       file: { type: String, required: true },
       mime: { type: String, required: true },
+        storage: {type:String,enum:["mongo","disk"]},
+        gridId: String,
       createdAt: { type: Date, default: Date.now },
     },
     { versionKey: false },
@@ -168,6 +181,7 @@ export const MailJobs = model(
 MailJobs.schema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 import { MarketReports } from "../modules/market/store.js";
 export const models = [
+  GoogleChallenges,
   MarketReports,
   Accounts,
   Records,

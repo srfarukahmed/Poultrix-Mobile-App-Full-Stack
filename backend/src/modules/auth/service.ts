@@ -100,7 +100,7 @@ export class AuthService {
       body.password,
       account?.passwordHash || (await this.dummyHash),
     );
-    if (!account || !valid)
+    if (!account || !valid || account.googleOnly)
       throw new HttpError(
         401,
         "INVALID_CREDENTIALS",
@@ -356,7 +356,7 @@ export class AuthService {
       );
       await Accounts.updateOne(
         { _id: reset.userId },
-        { $set: { passwordHash: hash }, $inc: { authVersion: 1 } },
+        { $set: { passwordHash: hash,googleOnly:false }, $inc: { authVersion: 1 } },
         { session },
       );
       await Sessions.updateMany(
