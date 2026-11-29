@@ -8,6 +8,7 @@ import type {
   WorkspaceMutation,
 } from "../domain/types";
 import { config } from "./config";
+import { allowedApiUrl } from "./apiPolicy";
 
 export class ApiError extends Error {
   constructor(
@@ -21,12 +22,14 @@ export class ApiError extends Error {
 let accessToken: string | null = null,
   refreshToken: string | null = null;
 let refreshInFlight: Promise<void> | null = null;
+let sessionEpoch = 0;
+let secureWrites:Promise<unknown> = Promise.resolve();
 const TOKEN_KEY = "poultrix.api.refresh";
 async function remember(token: string | null) {
   refreshToken = token;
   if (Platform.OS !== "web") {
-    if (token) await SecureStore.setItemAsync(TOKEN_KEY, token);
-    else await SecureStore.deleteItemAsync(TOKEN_KEY);
+    secureWrites=secureWrites.catch(()=>{}).then(()=>token?SecureStore.setItemAsync(TOKEN_KEY,token):SecureStore.deleteItemAsync(TOKEN_KEY));
+    await secureWrites;
   }
 }
 export async function request<T>(
@@ -41,7 +44,7 @@ export async function request<T>(
       "CONFIGURATION",
       "Set the API base URL before using server mode.",
     );
-  if (!/^https:\/\//.test(config.apiUrl) && !__DEV__)
+  if (!allowedApiUrl(config.apiUrl,__DEV__,config.allowLocalApi))
     throw new ApiError(
       0,
       "HTTPS_REQUIRED",
@@ -53,6 +56,7 @@ export async function request<T>(
       path.startsWith("/market-prices?") ? 25000 : 15000,
     );
   try {
+    const epoch=sessionEpoch;
     const response = await fetch(config.apiUrl + path, {
       method,
       signal: controller.signal,
@@ -63,6 +67,7 @@ export async function request<T>(
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
+    if(epoch!==sessionEpoch)throw new ApiError(0,"SESSION_CHANGED","The active account changed.");
     if (
       response.status === 401 &&
       retry &&
@@ -70,30 +75,38 @@ export async function request<T>(
       path !== "/auth/refresh"
     ) {
       if (!refreshInFlight)
-        refreshInFlight = (async () => {
+        { const pending = (async () => {
           const session = await request<SessionResponse>(
             "/auth/refresh",
             "POST",
             { refreshToken },
             false,
           );
+          if(epoch!==sessionEpoch)throw new ApiError(0,"SESSION_CHANGED","The active account changed.");
           accessToken = session.accessToken;
           await remember(session.refreshToken);
         })().finally(() => {
-          refreshInFlight = null;
+          if(refreshInFlight===pending)refreshInFlight = null;
         });
+        refreshInFlight=pending; }
       await refreshInFlight;
+      if(epoch!==sessionEpoch)throw new ApiError(0,"SESSION_CHANGED","The active account changed.");
       return request<T>(path, method, body, false);
     }
     const value =
       response.status === 204
         ? undefined
         : await response.json().catch(() => null);
+    if(epoch!==sessionEpoch)throw new ApiError(0,"SESSION_CHANGED","The active account changed.");
     if (!response.ok)
       throw new ApiError(
         response.status,
         value?.error?.code || "REQUEST_FAILED",
-        response.status === 401
+        value?.error?.code === "GOOGLE_LINK_REQUIRED" ? "Sign in with your password and connect Google from your profile first."
+        : value?.error?.code === "GOOGLE_ROLE_REQUIRED" ? "Create an account and choose Farmer, Seller or Buyer first."
+        : value?.error?.code === "GOOGLE_NOT_CONFIGURED" ? "Google sign-in is not configured yet."
+        : value?.error?.code === "INVALID_GOOGLE_TOKEN" ? "Google sign-in could not be verified."
+        : response.status === 401
           ? path === "/auth/login"
             ? "Incorrect email or password."
             : "Your session has expired. Sign in again."
@@ -126,11 +139,16 @@ async function accept(session: SessionResponse) {
   )
     throw new ApiError(0, "INVALID_RESPONSE", "Invalid server response.");
   validateWorkspace(session.workspace);
+  const epoch=++sessionEpoch;
+  refreshInFlight=null;
   accessToken = session.accessToken;
   await remember(session.refreshToken);
+  if(epoch!==sessionEpoch)throw new ApiError(0,"SESSION_CHANGED","The active account changed.");
   return session;
 }
 export const api = {
+  google: async (body:{idToken:string;challengeId:string;role?:"Farmer"|"Seller"|"Buyer"}) => accept(await request<SessionResponse>("/auth/google","POST",body,false)),
+  linkGoogle: (body:{idToken:string;challengeId:string;currentPassword:string})=>request<void>("/auth/google/link","POST",body),
   login: async (body: Credentials) =>
     accept(await request<SessionResponse>("/auth/login", "POST", body, false)),
   register: async (body: Registration) =>
@@ -160,6 +178,8 @@ export const api = {
     }
   },
   logout: async () => {
+    sessionEpoch++;
+    refreshInFlight=null;
     const token = refreshToken;
     // Clear the old session before awaiting the server. A delayed logout must
     // never erase credentials established by a subsequent login.

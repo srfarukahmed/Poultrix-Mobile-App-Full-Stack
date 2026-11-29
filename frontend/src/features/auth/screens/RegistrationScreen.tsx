@@ -4,6 +4,7 @@ import { useTheme } from "../../../app/providers/ThemeProvider";
 import { Button, Choices, Field } from "../../../shared/ui";
 import { AuthLayout, AuthLink, AuthMessage } from "../components/AuthLayout";
 import type { AuthDraft, AuthFormProps } from "../types";
+import { GoogleButton, type GoogleProof } from "../components/GoogleButton";
 export function RegistrationScreen({
   form,
   update,
@@ -12,7 +13,8 @@ export function RegistrationScreen({
   onSubmit,
   onBack,
   onLogin,
-}: AuthFormProps & { onLogin: () => void }) {
+  onGoogle,onGoogleError,
+}: AuthFormProps & { onLogin: () => void;onGoogle:(proof:GoogleProof)=>Promise<void>;onGoogleError:(message:string)=>void }) {
   const { C } = useTheme();
   return (
     <AuthLayout title="Create account" onBack={onBack}>
@@ -53,6 +55,7 @@ export function RegistrationScreen({
         {busy ? "Creating account…" : "Create account"}
       </Button>
       <View style={{ alignItems: "center", marginTop: 22 }}>
+        <GoogleButton disabled={busy} onProof={onGoogle} onError={onGoogleError}/>
         <Text style={{ fontSize: 12, color: C.muted }}>
           Already have an account?
         </Text>

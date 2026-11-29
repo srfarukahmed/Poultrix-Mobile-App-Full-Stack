@@ -5,6 +5,7 @@ import { useTheme } from "../../../app/providers/ThemeProvider";
 import { Button, Field } from "../../../shared/ui";
 import { AuthLayout, AuthLink, AuthMessage } from "../components/AuthLayout";
 import type { AuthFormProps } from "../types";
+import { GoogleButton, type GoogleProof } from "../components/GoogleButton";
 export function LoginScreen({
   form,
   update,
@@ -14,7 +15,8 @@ export function LoginScreen({
   onBack,
   onRegister,
   onRecovery,
-}: AuthFormProps & { onRegister: () => void; onRecovery: () => void }) {
+  onGoogle,onGoogleError,
+}: AuthFormProps & { onRegister: () => void; onRecovery: () => void; onGoogle:(proof:GoogleProof)=>Promise<void>;onGoogleError:(message:string)=>void }) {
   const [visible, setVisible] = useState(false),
     { C } = useTheme(),
     { t } = useLocale();
@@ -58,6 +60,7 @@ export function LoginScreen({
         {busy ? "Signing in…" : "Sign in"}
       </Button>
       <View style={{ alignItems: "center", marginTop: 22 }}>
+        <GoogleButton disabled={busy} onProof={onGoogle} onError={onGoogleError} />
         <Text style={{ fontSize: 12, color: C.muted }}>New to Poultrix?</Text>
         <AuthLink onPress={onRegister}>Create account</AuthLink>
       </View>

@@ -49,6 +49,8 @@ export function PublicNavigator(props: PublicNavigatorProps) {
     props.onLogin();
   };
   const formProps = {
+    onGoogle: (proof:{idToken:string;challengeId:string})=>props.onGoogle(proof,props.route==="register"),
+    onGoogleError: props.onGoogleError,
     form: props.form,
     update,
     error: validation || props.error,
