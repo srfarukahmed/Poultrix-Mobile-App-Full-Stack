@@ -2,14 +2,18 @@
   "expo": {
     "name": "Poultrix",
     "slug": "poultrix",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true
     },
     "android": {
-      "package": "com.poultrix.mobile"
+      "package": "com.poultrix.mobile",
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -19,7 +23,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choose a profile, product or farm record photo."
+          "photosPermission": "Choose a profile, product or farm record photo.",
+          "microphonePermission": false
         }
       ],
       "expo-secure-store",
