@@ -1,4 +1,5 @@
-import { Image, View } from "react-native";
+import { AppImage as Image } from "../../../shared/media/AppImage";
+import { View } from "react-native";
 import { Text } from "../../../app/providers/LocaleProvider";
 import type {
   Row,
@@ -952,3 +953,4 @@ export function RecordDetails({
     </>
   );
 }
+

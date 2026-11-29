@@ -53,7 +53,8 @@ export interface WorkspaceController {
     target?: string,
   ) => React.JSX.Element;
   setApiError: React.Dispatch<React.SetStateAction<string>>;
-  setDb: (next: Workspace) => void;
+  setDb: (next: Workspace, complete?: (saved: boolean, error?: string) => void) => void;
+  refreshWorkspace: () => Promise<void>;
   setDbState: React.Dispatch<any>;
   setDetail: React.Dispatch<any>;
   setDraft: React.Dispatch<React.SetStateAction<Record<string, any>>>;
@@ -77,3 +78,4 @@ export interface WorkspaceController {
   user: User;
   wide: boolean;
 }
+

@@ -1,4 +1,5 @@
-import { Image, Pressable, View } from "react-native";
+import { AppImage as Image } from "../../../shared/media/AppImage";
+import { Pressable, View } from "react-native";
 import { Text } from "../../../app/providers/LocaleProvider";
 import type { WorkspaceController } from "../../../app/WorkspaceController";
 import { available, money } from "../../../domain";
@@ -107,3 +108,4 @@ export function ProductCard({
     </View>
   );
 }
+

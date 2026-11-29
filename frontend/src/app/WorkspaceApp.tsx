@@ -1,3 +1,4 @@
+import { AppImage as Image } from "../shared/media/AppImage";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as FileSystem from "expo-file-system";
 import * as ImagePicker from "expo-image-picker";
@@ -6,7 +7,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   BackHandler,
-  Image,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -53,6 +53,7 @@ import { RecordDetails } from "../features/records/components/RecordDetails";
 import { api, changesBetween, request } from "../services/api";
 import { config } from "../services/config";
 import { exportPdf } from "../services/pdf";
+import { prepareImageUpload } from "../services/imageUpload";
 import { collectionSection, type PdfSection } from "../services/pdfDocument";
 import ChickenLogo from "../shared/branding/ChickenLogo";
 import {
@@ -84,14 +85,15 @@ export default function WorkspaceApp() {
   const [pending, setPending] = useState(false),
     [apiError, setApiError] = useState("");
   const pendingRequest = useRef(false);
-  function setDb(next: Workspace) {
+  function setDb(next: Workspace,complete?:(saved:boolean,error?:string)=>void) {
     if (config.mode === "demo") {
       setDbState(next);
+      complete?.(true);
       return;
     }
-    if (pendingRequest.current || !db) return;
+    if (pendingRequest.current || !db) { complete?.(false,"Wait for the current change to finish."); return; }
     const changes = changesBetween(db, next);
-    if (!changes.length) return;
+    if (!changes.length) {complete?.(true);return;}
     pendingRequest.current = true;
     setPending(true);
     setApiError("");
@@ -106,9 +108,13 @@ export default function WorkspaceApp() {
       .then((server) => {
         setDbState(server);
         setToast("Changes saved");
+        pendingRequest.current = false;
+        complete?.(true);
       })
       .catch(async (error) => {
+        if(error.code==="SESSION_CHANGED")return;
         setApiError(error.message);
+        complete?.(false,error.message);
         if (error.status === 401) {
           setAuthError(error.message);
           setUserId(null);
@@ -314,11 +320,12 @@ export default function WorkspaceApp() {
     [],
   );
   const notify = (message: string) => {
-    setToast(config.mode === "api" ? "Submitting changes" : message);
+    setToast(config.mode === "api" && pendingRequest.current ? "Submitting changes" : message);
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setToast(""), 4000);
   };
   const act = (fn: () => any, success = "Saved successfully") => {
+    if(config.mode === "api" && pendingRequest.current){notify("Wait for the current change to finish.");return false;}
     try {
       const next = fn();
       if (next) setDb(next);
@@ -368,10 +375,10 @@ export default function WorkspaceApp() {
   const saveForm = () => {
     try {
       let next = saveRecord(db, user, form.key, form.values, form.id);
-      setDb(next);
-      setForm(null);
-      setDetail(null);
-      notify("Record saved");
+      setDb(next,(saved,error)=>{
+        if(saved){setForm(null);setDetail(null);notify("Record saved");}
+        else setModalError(error || "Record could not be saved. Please try again.");
+      });
     } catch (e: any) {
       setModalError(e.message);
     }
@@ -418,13 +425,8 @@ export default function WorkspaceApp() {
       if (!result.canceled) {
         const a = result.assets[0];
         if (config.mode === "api") {
-          if (!a.base64 || a.base64.length > 14000000)
-            throw new Error("Image upload failed. Try a smaller image.");
-          const uploaded = await request<{ url: string }>("/media", "POST", {
-            base64: a.base64,
-            mimeType: a.mimeType || "image/jpeg",
-            fileName: a.fileName,
-          });
+          const payload=await prepareImageUpload(a);
+          const uploaded = await request<{ url: string }>("/media", "POST",payload);
           if (!/^https?:\/\//.test(uploaded?.url || ""))
             throw new Error("Invalid server response.");
           onChange(uploaded.url);
@@ -436,8 +438,8 @@ export default function WorkspaceApp() {
             : a.uri,
         );
       }
-    } catch {
-      notify("Image selection is unavailable on this device.");
+    } catch(error) {
+      notify(error instanceof Error ? error.message : "Image selection is unavailable on this device.");
     }
   };
   const exportText = async (name: string, text: string, mime = "text/csv") => {
@@ -660,6 +662,8 @@ export default function WorkspaceApp() {
   if (!user)
     return (
       <PublicNavigator
+        onGoogle={(proof,register)=>apiSession(api.google({...proof,...(register?{role:authForm.role}:{})}))}
+        onGoogleError={setAuthError}
         route={authMode}
         setRoute={navigateAuth}
         onBack={authBack}
@@ -911,6 +915,7 @@ export default function WorkspaceApp() {
     navigationFuture.current = [];
   }
   const screenProps: WorkspaceController = {
+    refreshWorkspace: async () => { if(config.mode === "api") setDbState(await api.workspace()); },
     C,
     act,
     ask,
@@ -1571,3 +1576,7 @@ export default function WorkspaceApp() {
     </SafeAreaView>
   );
 }
+
+
+
+
