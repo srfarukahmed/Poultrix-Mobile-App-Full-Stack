@@ -1,0 +1,29 @@
+name: Project checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        directory: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: ${{ matrix.directory }}/package-lock.json
+      - run: npm ci
+        working-directory: ${{ matrix.directory }}
+      - run: npm run check
+        working-directory: ${{ matrix.directory }}
+      - run: npm test
+        working-directory: ${{ matrix.directory }}
+      - if: matrix.directory == 'backend'
+        run: npm run build
+        working-directory: backend
+      - run: node --test scripts/tests/deployment.test.mjs

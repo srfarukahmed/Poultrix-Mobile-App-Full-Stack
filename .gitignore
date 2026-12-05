@@ -21,3 +21,6 @@
 *.apk
 *.aab
 *.zip
+
+# Raw local audit output
+**/audit-*.json

@@ -27,7 +27,7 @@ test("farmer daily record validates, saves, persists, and updates feed", async (
   page.on("pageerror", (e) => errors.push(e.message));
   await enter(page, "Farmer");
   await page.screenshot({
-    path: "../../work/farmer-desktop.png",
+    path: "test-results/screens/farmer-desktop.png",
     fullPage: true,
   });
   await page.getByRole("button", { name: "My farm", exact: true }).click();
@@ -246,6 +246,7 @@ test("farmer task, finance and profile forms save their records", async ({
     page.getByText("Electricity November", { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Open profile", exact: true }).click();
+  await page.getByRole("button", { name: "Edit profile", exact: true }).click();
   await page
     .getByRole("textbox", { name: "Full name", exact: true })
     .fill("Arif Updated");
@@ -286,7 +287,7 @@ test("mobile dashboards render without horizontal page overflow", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await enter(page, "Farmer");
   await page.screenshot({
-    path: "../../work/farmer-mobile.png",
+    path: "test-results/screens/farmer-mobile.png",
     fullPage: true,
   });
   expect(

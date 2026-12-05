@@ -117,7 +117,7 @@ test("active dashboard includes profit/loss, removes create-task/log actions, an
     390,
   );
   await page.screenshot({
-    path: "../../work/Poultrix-Bag-Dashboard-Bangla.png",
+    path: "test-results/screens/Poultrix-Bag-Dashboard-Bangla.png",
   });
 });
 test("feed bags are required, kg is optional and five bags triggers low stock", async ({
@@ -208,7 +208,7 @@ test("PDF exports download actual files in English and Bengali; Profile has top 
   const bytes = await readFile((await download.path())!);
   expect(bytes.subarray(0, 4).toString()).toBe("%PDF");
   expect(bytes.length).toBeGreaterThan(5000);
-  await download.saveAs("../../work/Poultrix-Bag-Report-English.pdf");
+  await download.saveAs("test-results/screens/Poultrix-Bag-Report-English.pdf");
   await page
     .getByRole("button", { name: "Change navigation language", exact: true })
     .click();
@@ -217,7 +217,7 @@ test("PDF exports download actual files in English and Bengali; Profile has top 
     .getByRole("button", { name: "পিডিএফ রপ্তানি", exact: true })
     .click();
   const bn = await bangla;
-  await bn.saveAs("../../work/Poultrix-Bag-Report-Bangla.pdf");
+  await bn.saveAs("test-results/screens/Poultrix-Bag-Report-Bangla.pdf");
   expect((await readFile((await bn.path())!)).subarray(0, 4).toString()).toBe(
     "%PDF",
   );

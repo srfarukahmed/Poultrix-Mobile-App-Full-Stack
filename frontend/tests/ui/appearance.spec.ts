@@ -31,7 +31,7 @@ test("capitalized brand, chicken logo, light/dark toggle and saved preference", 
   await page.getByRole("button", { name: /^(Try demo|নমুনা দেখুন)$/ }).click();
   await page.getByRole("button", { name: "Farmer", exact: true }).click();
   await page.screenshot({
-    path: "../../work/poultrix-dark-desktop.png",
+    path: "test-results/screens/poultrix-dark-desktop.png",
     fullPage: true,
   });
   await page.getByRole("button", { name: "Open profile", exact: true }).click();
@@ -45,7 +45,7 @@ test("capitalized brand, chicken logo, light/dark toggle and saved preference", 
   );
   await page.getByRole("button", { name: "Dashboard", exact: true }).click();
   await page.screenshot({
-    path: "../../work/poultrix-light-desktop.png",
+    path: "test-results/screens/poultrix-light-desktop.png",
     fullPage: true,
   });
   expect(errors).toEqual([]);
@@ -130,7 +130,7 @@ test("mobile dark and light navigation, forms and dialogs remain themed", async 
     .getByRole("button", { name: "Switch to dark mode", exact: true })
     .click();
   await page.screenshot({
-    path: "../../work/poultrix-dark-mobile.png",
+    path: "test-results/screens/poultrix-dark-mobile.png",
     fullPage: true,
   });
   await page.getByRole("button", { name: "My farm", exact: true }).click();
@@ -145,7 +145,7 @@ test("mobile dark and light navigation, forms and dialogs remain themed", async 
     }),
   ).toHaveCSS("background-color", "rgb(16, 43, 61)");
   await page.screenshot({
-    path: "../../work/poultrix-dark-form.png",
+    path: "test-results/screens/poultrix-dark-form.png",
     fullPage: true,
     animations: "disabled",
   });
@@ -160,7 +160,7 @@ test("mobile dark and light navigation, forms and dialogs remain themed", async 
     .getByRole("button", { name: "Switch to light mode", exact: true })
     .click();
   await page.screenshot({
-    path: "../../work/poultrix-light-mobile.png",
+    path: "test-results/screens/poultrix-light-mobile.png",
     fullPage: true,
   });
   await page.setViewportSize({ width: 360, height: 800 });

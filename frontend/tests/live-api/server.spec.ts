@@ -82,7 +82,9 @@ test("buyer checks out from the real marketplace without exposing private farm r
   await page.getByText("Automatic poultry drinker", { exact: true }).click();
   await page.getByRole("button", { name: "Add to cart", exact: true }).click();
   await page.getByRole("button", { name: "Cart", exact: true }).click();
+  const checkout = page.waitForResponse(r=>r.url().endsWith("/workspace/commands") && r.request().method()==="POST" && r.request().postDataJSON()?.changes?.some((p:any)=>p.collection==="orders" && p.operation==="create"));
   await page.getByRole("button", { name: "Place orders", exact: true }).click();
+  expect((await checkout).status()).toBe(200);
   await expect(
     page.getByText("Automatic poultry drinker", { exact: true }).first(),
   ).toBeVisible();
@@ -124,6 +126,7 @@ test("registration, password change and a delayed logout preserve the next real 
     page.getByText("Server workspace", { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Open profile", exact: true }).click();
+  await page.getByRole("button", { name: "Change password", exact: true }).click();
   await page
     .getByRole("textbox", { name: "Current password", exact: true })
     .fill("OriginalPassword123!");
@@ -196,4 +199,36 @@ test("registration, password change and a delayed logout preserve the next real 
   } finally {
     release();
   }
+});
+
+test("image picker normalizes uploads, saves GridFS photo, and reloads visible profile image",async({page})=>{
+ await login(page,"user");await page.getByRole("button",{name:"Open profile",exact:true}).click();
+ const chooser=page.waitForEvent("filechooser");await page.getByRole("button",{name:"Change profile photo",exact:true}).click();
+ await (await chooser).setFiles({name:"camera-image.png",mimeType:"image/png",buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aCZYAAAAASUVORK5CYII=","base64")});
+ await expect(page.locator('img[src*="/api/v1/media/"]').first()).toBeVisible();
+ await page.getByRole("button",{name:"Save profile",exact:true}).click();
+ await expect(page.getByRole("textbox",{name:"Full name",exact:true})).toHaveCount(0);
+ await page.getByRole("button",{name:"Dashboard",exact:true}).click();
+ await page.getByRole("button",{name:"Refresh workspace",exact:true}).click();
+ await page.getByRole("button",{name:"Open profile",exact:true}).click();
+ const image=page.locator('img[src*="/api/v1/media/"]').first();await expect(image).toBeVisible();
+ await expect.poll(()=>image.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true);
+});
+test("failed profile save preserves editable values and displays server error",async({page})=>{
+ await login(page,"seller");await page.getByRole("button",{name:"Open profile",exact:true}).click();await page.getByRole("button",{name:"Edit profile",exact:true}).click();
+ await page.getByRole("textbox",{name:"Full name",exact:true}).fill("Retain this draft");
+ await page.route("**/workspace/commands",route=>route.fulfill({status:503,json:{error:{code:"TEST_DOWN"}}}));
+ await page.getByRole("button",{name:"Save profile",exact:true}).click();
+ await expect(page.getByRole("textbox",{name:"Full name",exact:true})).toHaveValue("Retain this draft");
+ await expect(page.getByText("The server could not complete this request.",{exact:true}).first()).toBeVisible();
+});
+
+test("configured Google web button fits the smallest phone screen",async({page})=>{
+ await page.setViewportSize({width:320,height:568});
+ await page.route("**/auth/providers",route=>route.fulfill({json:{google:{enabled:true,clientId:"test.apps.googleusercontent.com"}}}));
+ await page.route("**/auth/google/challenge",route=>route.fulfill({json:{nonce:"a".repeat(64),challengeId:"11111111-1111-4111-8111-111111111111"}}));
+ await page.route("https://accounts.google.com/gsi/client",route=>route.fulfill({contentType:"application/javascript",body:'window.google={accounts:{id:{initialize:function(){},renderButton:function(el,opts){var b=document.createElement("button");b.textContent="Continue with Google";b.style.width=opts.width+"px";el.appendChild(b);},cancel:function(){}}}};'}));
+ await page.goto("/");await page.getByRole("button",{name:"Log in",exact:true}).click();
+ await expect(page.getByRole("button",{name:"Continue with Google",exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });

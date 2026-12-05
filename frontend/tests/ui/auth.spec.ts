@@ -41,7 +41,7 @@ for (const size of [
       ).toBeLessThanOrEqual(size.width);
       if (size.width === 390)
         await page.screenshot({
-          path: `../../work/Poultrix-Landing-${language}.png`,
+          path: `test-results/screens/Poultrix-Landing-${language}.png`,
         });
     }
   });
@@ -63,7 +63,7 @@ test("login and registration are separate, validate and preserve a new account",
   await expect(
     page.getByText("Enter a valid email address.", { exact: true }),
   ).toBeVisible();
-  await page.screenshot({ path: "../../work/Poultrix-Login.png" });
+  await page.screenshot({ path: "test-results/screens/Poultrix-Login.png" });
   await page
     .getByRole("button", { name: "Create account", exact: true })
     .click();
@@ -92,7 +92,7 @@ test("login and registration are separate, validate and preserve a new account",
     .getByRole("textbox", { name: "Confirm password", exact: true })
     .fill("new-password");
   await page.screenshot({
-    path: "../../work/Poultrix-Registration.png",
+    path: "test-results/screens/Poultrix-Registration.png",
     fullPage: true,
   });
   await page
