@@ -7,6 +7,7 @@ import {
   type OfficialReport,
 } from "./service.js";
 import { TcbProvider } from "./tcb.js";
+import { DamPortalProvider } from "./dam.js";
 import { MongoPriceStore, type PriceStore } from "./store.js";
 
 const querySchema = z
@@ -25,7 +26,7 @@ export class MarketHub {
   private pending = new Map<string, Promise<OfficialReport>>();
   constructor(
     private store: PriceStore = new MongoPriceStore(),
-    private dam: Pick<MarketPriceService, "report"> = new MarketPriceService(),
+    private dam: Pick<MarketPriceService, "report"> = new DamPortalProvider(),
     private tcb: Pick<TcbProvider, "report"> = new TcbProvider(),
     private now: () => number = Date.now,
   ) {}

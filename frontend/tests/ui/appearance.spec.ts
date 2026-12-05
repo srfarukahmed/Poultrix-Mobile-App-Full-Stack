@@ -22,7 +22,7 @@ test("capitalized brand, chicken logo, light/dark toggle and saved preference", 
     .click();
   await expect(page.getByTestId("poultrix-workspace")).toHaveCSS(
     "background-color",
-    "rgb(9, 27, 41)",
+    "rgb(9, 28, 45)",
   );
   await page.reload();
   await expect(
@@ -41,7 +41,7 @@ test("capitalized brand, chicken logo, light/dark toggle and saved preference", 
   await page.getByRole("button", { name: "Light", exact: true }).click();
   await expect(page.getByTestId("poultrix-workspace")).toHaveCSS(
     "background-color",
-    "rgb(205, 232, 252)",
+    "rgb(229, 238, 241)",
   );
   await page.getByRole("button", { name: "Dashboard", exact: true }).click();
   await page.screenshot({
@@ -143,7 +143,7 @@ test("mobile dark and light navigation, forms and dialogs remain themed", async 
       name: "Water (litres) · optional",
       exact: true,
     }),
-  ).toHaveCSS("background-color", "rgb(16, 43, 61)");
+  ).toHaveCSS("background-color", "rgb(17, 46, 67)");
   await page.screenshot({
     path: "test-results/screens/poultrix-dark-form.png",
     fullPage: true,

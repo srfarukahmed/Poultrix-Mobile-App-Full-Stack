@@ -19,8 +19,10 @@ interface Report {
   status: "published" | "no_data";
   prices: {
     commodity: string;
+    commodityBn?: string;
     group: string;
     unit: string;
+    unitBn?: string;
     minimum: number;
     maximum: number;
   }[];
@@ -46,7 +48,7 @@ export function OfficialPrices({
 }: Pick<WorkspaceController, "C" | "styles" | "notify">) {
   const { language, t } = useLocale();
   const [market, setMarket] = useState("263"),
-    [source, setSource] = useState("dam"),
+    [source] = useState("dam"),
     [basis, setBasis] = useState("retail"),
     [date, setDate] = useState(bangladeshDate);
   const [report, setReport] = useState<Report | null>(null),
@@ -108,14 +110,6 @@ export function OfficialPrices({
   return (
     <Card>
       <Text style={styles.h3}>Official market prices</Text>
-      <Choices
-        options={[
-          { value: "dam", label: "DAM" },
-          { value: "tcb", label: "TCB" },
-        ]}
-        value={source}
-        onChange={change(setSource)}
-      />
       <Text style={[styles.small, { marginVertical: 8 }]}>
         {source === "tcb"
           ? "Dhaka · Trading Corporation of Bangladesh"
@@ -210,7 +204,11 @@ export function OfficialPrices({
                     borderColor: C.line,
                   }}
                 >
-                  <Text style={styles.h3}>{row.commodity}</Text>
+                  <Text raw style={styles.h3}>
+                    {language === "bn"
+                      ? row.commodityBn || t(row.commodity)
+                      : row.commodity}
+                  </Text>
                   <Text
                     raw
                     style={{
@@ -222,7 +220,9 @@ export function OfficialPrices({
                   >
                     ৳{number(row.minimum)} – ৳{number(row.maximum)}
                   </Text>
-                  <Text style={styles.small}>{row.unit}</Text>
+                  <Text raw style={styles.small}>
+                    {language === "bn" ? row.unitBn || t(row.unit) : row.unit}
+                  </Text>
                 </View>
               ))}
             </View>
@@ -244,8 +244,8 @@ export function OfficialPrices({
           Linking.openURL(
             source === "tcb"
               ? "https://tcb.gov.bd/pages/daily-rmps"
-              : "https://market.dam.gov.bd/market_daily_price_report?L=" +
-                  (language === "bn" ? "B" : "E"),
+              : report?.sourceUrl ||
+                  "https://moa-services.com/market-directory/market-daily-price-report",
           ).catch(() => notify("Unable to open website"))
         }
       >

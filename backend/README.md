@@ -89,7 +89,7 @@ All paths below use `/api/v1`.
 | POST `/media`              | Validate/resize an uploaded JPEG/PNG/WebP; return a signed image URL                  |
 | GET `/media/:id`           | Serve an uploaded image only with a valid short-lived signature                       |
 
-`GET /reset-password?token=...` provides a minimal password-reset form for recovery links. JSON errors have `{error:{code,message,fieldErrors?,requestId}}`. The full snapshot and command format is in [the API contract](../frontend/docs/BACKEND_CONTRACT.md).
+`GET /reset-password?token=...` provides a minimal password-reset form for recovery links. JSON errors have `{error:{code,message,fieldErrors?,requestId}}`. The full snapshot and command format is in the workspace command schemas in src/domain and the root README.
 
 ## Rules enforced on the server
 
@@ -140,10 +140,8 @@ npm audit --omit=dev
 
 Tests launch an actual isolated MongoDB replica set through `mongodb-memory-server`, run real transactions and Supertest HTTP requests, and stop it afterward. They do not connect to your configured customer database. The first test run downloads a MongoDB binary; its cache is excluded from the ZIP. An installed binary can be supplied through `MONGOMS_SYSTEM_BINARY`.
 
-For end-to-end browser verification, start `npm run test:live-server` here, start the frontend web preview on port 8110, then run `npx playwright test --config playwright.live.config.ts` in the frontend directory. This uses the real Express/MongoDB test fixture; only weather responses are stubbed. See [verification](../frontend/docs/BACKEND_VERIFICATION.md) for results and limits.
-
+For end-to-end browser verification, start `npm run test:live-server` here, start the frontend web preview on port 8110, then run `npx playwright test --config playwright.live.config.ts` in the frontend directory. This uses the real Express/MongoDB test fixture; only weather responses are stubbed. The root README describes verification limits.
 
 ## DAM + TCB update
 
-See the root README.md and VERIFICATION.md for the new MongoDB-backed price history, hourly synchronization, TCB source selector, source-check commands and certificate/publication limitations.
-
+See the root README for the current DAM JSON integration, dated MongoDB price history, checks and legacy TCB limitations.

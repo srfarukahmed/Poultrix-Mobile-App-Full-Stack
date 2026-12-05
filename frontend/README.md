@@ -19,4 +19,4 @@ npm test
 npm run build:all
 ```
 
-`backend:dev`, `backend:build` and `backend:test` use the sibling backend folder. Browser UI tests use an explicit demo fixture; live API tests use an isolated Express/MongoDB fixture. See [full setup and market-price details](../README.md), [review results](../VERIFICATION.md), [API contract](docs/BACKEND_CONTRACT.md) and [backend instructions](../backend/README.md).
+`backend:dev`, `backend:build` and `backend:test` use the sibling backend folder. Browser UI tests use an explicit demo fixture; live API tests use an isolated Express/MongoDB fixture. See [full setup and market-price details](../README.md) and [backend instructions](../backend/README.md).

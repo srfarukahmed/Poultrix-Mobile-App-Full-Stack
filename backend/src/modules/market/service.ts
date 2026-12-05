@@ -41,8 +41,10 @@ export const priceQuery = z
 export type PriceQuery = z.infer<typeof priceQuery>;
 export interface OfficialPrice {
   commodity: string;
+  commodityBn?: string;
   group: string;
   unit: string;
+  unitBn?: string;
   minimum: number;
   maximum: number;
 }

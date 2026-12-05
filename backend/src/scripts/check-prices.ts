@@ -1,6 +1,7 @@
-import { MarketPriceService, dhakaToday } from "../modules/market/service.js";
+import { dhakaToday } from "../modules/market/service.js";
+import { DamPortalProvider } from "../modules/market/dam.js";
 import { TcbProvider } from "../modules/market/tcb.js";
-const service = new MarketPriceService();
+const service = new DamPortalProvider();
 try {
   const report =
     process.argv[2] === "tcb"
