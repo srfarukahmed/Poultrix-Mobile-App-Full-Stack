@@ -1,7 +1,39 @@
 {
-  "cli": {"appVersionSource":"local"},
+  "cli": {
+    "appVersionSource": "local"
+  },
   "build": {
-    "preview": {"distribution":"internal","android":{"buildType":"apk"},"env":{"EXPO_PUBLIC_ALLOW_LOCAL_API":"true"}},
-    "production": {"android":{"buildType":"app-bundle"},"env":{"EXPO_PUBLIC_ALLOW_LOCAL_API":"false"}}
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_ALLOW_LOCAL_API": "true"
+      }
+    },
+    "production": {
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_DATA_MODE": "api",
+        "EXPO_PUBLIC_ALLOW_LOCAL_API": "false",
+        "EXPO_PUBLIC_COLD_START_WAIT": "true"
+      },
+      "environment": "production"
+    },
+    "live": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_DATA_MODE": "api",
+        "EXPO_PUBLIC_ALLOW_LOCAL_API": "false",
+        "EXPO_PUBLIC_COLD_START_WAIT": "true"
+      },
+      "environment": "production"
+    }
   }
 }

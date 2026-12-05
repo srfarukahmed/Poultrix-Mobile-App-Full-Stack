@@ -1,6 +1,6 @@
 {
   "name": "poultrix",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "main": "index.ts",
   "scripts": {
@@ -15,7 +15,8 @@
     "backend:dev": "npm run dev --prefix ../backend",
     "backend:build": "npm run build --prefix ../backend",
     "backend:test": "npm test --prefix ../backend",
-    "check:all": "npm run check && npm run check --prefix ../backend"
+    "check:all": "npm run check && npm run check --prefix ../backend",
+    "build:web:production": "node scripts/build-web-production.mjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
@@ -53,5 +54,8 @@
     "@expo/fingerprint": {
       "minimatch": "^11.0.1"
     }
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

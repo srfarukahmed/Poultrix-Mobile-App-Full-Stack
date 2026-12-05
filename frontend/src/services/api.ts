@@ -9,6 +9,8 @@ import type {
 } from "../domain/types";
 import { config } from "./config";
 import { allowedApiUrl } from "./apiPolicy";
+import {createApiReadiness} from "./apiReadiness";
+const readiness=createApiReadiness();
 
 export class ApiError extends Error {
   constructor(
@@ -50,13 +52,13 @@ export async function request<T>(
       "HTTPS_REQUIRED",
       "HTTPS is required for server mode.",
     );
-  const controller = new AbortController(),
-    timer = setTimeout(
-      () => controller.abort(),
-      path.startsWith("/market-prices?") ? 25000 : 15000,
-    );
+  const controller = new AbortController();
+  let timer:ReturnType<typeof setTimeout>|undefined;
   try {
     const epoch=sessionEpoch;
+    if(config.coldStartWait)await readiness.ensure(config.apiUrl);
+    if(epoch!==sessionEpoch)throw new ApiError(0,"SESSION_CHANGED","The active account changed.");
+    timer=setTimeout(()=>controller.abort(),path.startsWith("/market-prices?")?25000:15000);
     const response = await fetch(config.apiUrl + path, {
       method,
       signal: controller.signal,
@@ -68,6 +70,7 @@ export async function request<T>(
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     if(epoch!==sessionEpoch)throw new ApiError(0,"SESSION_CHANGED","The active account changed.");
+    if(response.status<500)readiness.markReady(config.apiUrl);
     if (
       response.status === 401 &&
       retry &&

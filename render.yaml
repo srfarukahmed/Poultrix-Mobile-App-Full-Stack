@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: poultrix-api
+    runtime: node
+    rootDir: backend
+    region: singapore
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /ready
+    envVars:
+      - key: NODE_VERSION
+        value: 24.13.0
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: MEDIA_STORAGE
+        value: mongo
+      - key: ALLOW_DEMO_SEED
+        value: "false"
+      - key: MONGODB_URI
+        sync: false
+      - key: ACCESS_TOKEN_SECRET
+        sync: false
+      - key: MEDIA_SIGNING_SECRET
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: GOOGLE_CLIENT_IDS
+        value: 609745730140-ceop5nfsvulav5kru9hmb2m1lf01od2f.apps.googleusercontent.com
