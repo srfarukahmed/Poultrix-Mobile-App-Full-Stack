@@ -1,4 +1,4 @@
-# Poultrix — DAM + TCB market prices
+# Poultrix — React Native + Express + MongoDB
 
 The project keeps separate `backend/` (Express/TypeScript/MongoDB) and `frontend/` (React Native/TypeScript/Expo SDK 58) folders.
 
@@ -23,9 +23,9 @@ npm ci
 npx expo start --clear
 ```
 
-The private configurations use `192.168.0.165:5000`. Keep the phone and PC on the same Wi-Fi, then scan with Expo Go compatible with SDK 58. If the LAN IP changes, update `frontend/.env` API URL and `backend/.env` public URL, CORS origins and reset-password URL.
+The private configurations use `192.168.0.244:5000`. Keep the phone and PC on the same Wi-Fi, then scan with Expo Go compatible with SDK 58. If the LAN IP changes, update `frontend/.env` API URL and `backend/.env` public URL, CORS origins and reset-password URL.
 
-The existing Atlas URI explicitly selects `poultrix`. During this update the read-only database check succeeded, including replica-set/transaction support. No customer accounts were seeded and no customer data was modified during verification. This ZIP contains private configured `.env` files; keep it private. Existing accounts stay in Atlas when you replace application source folders. Do not run demo seeding against an account database that already exists.
+The existing Atlas URI explicitly selects `poultrix`. During this update the read-only database check succeeded, including replica-set/transaction support. No customer accounts were seeded and no customer data was modified during verification. The distributable source ZIP excludes private `.env` files, database files and signing credentials. Your configured files remain in the original project folder. Existing accounts stay in Atlas when you replace application source folders. Do not run demo seeding against an account database that already exists.
 
 ## Market prices
 
@@ -96,3 +96,15 @@ npm run build:all
 ```
 
 Backend tests use isolated MongoDB replica sets. Their first run downloads MongoDB unless `MONGOMS_SYSTEM_BINARY` is supplied. Dependencies, builds, caches and test databases are excluded from the ZIP. See [backend setup](backend/README.md) and [frontend setup](frontend/README.md).
+
+
+## Google sign-in and media
+
+See `GOOGLE_AND_APK_SETUP.md` and `AUTOPSY_REPORT.md` for this audit, signing identity and verification scope. Google sign-in runs in the standalone APK and web; Expo Go does not contain the native Google module. Password login remains available. New uploads use MongoDB GridFS by default, with legacy disk images still supported. Back up MongoDB including the media_blobs collections.
+
+
+## Live deployment preparation
+
+The current source is prepared as version 2.2.0 for Render Free (backend), Vercel (website) and existing MongoDB Atlas/GridFS. Read [DEPLOYMENT.md](DEPLOYMENT.md) before publishing. Frontend paths are lowercase for Linux hosting. Production builds require a confirmed public HTTPS API endpoint. The previously generated 2.1.0 APK remains a local Wi-Fi preview until a new live build is generated after deployment.
+
+GitHub Actions runs type checks, frontend/backend tests, deployment configuration tests and the backend build. Public sample environment files are provided; private production env files and signing keys are ignored.

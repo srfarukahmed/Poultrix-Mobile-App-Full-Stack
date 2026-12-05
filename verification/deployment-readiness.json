@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-06",
+  "sourceVersion": "2.2.0",
+  "androidVersionCode": 4,
+  "status": "local validation passed; deployment pending",
+  "checks": {
+    "backend": {
+      "typecheck": "passed",
+      "unitTestsPassed": 47,
+      "productionBuild": "passed",
+      "dependencyAudit": "0 vulnerabilities after compatible security fixes"
+    },
+    "frontend": {
+      "typecheck": "passed",
+      "unitTestsPassed": 53,
+      "productionWebBuild": "passed with a validation-only URL",
+      "dependencyAudit": "0 vulnerabilities after compatible security fixes"
+    },
+    "deploymentConfigTestsPassed": 5,
+    "browserUiTestsPassed": 30,
+    "expressMongoIntegrationTestsPassed": 7,
+    "renderColdStartEnabledDuringIntegrationTests": true,
+    "totalTestsPassed": 142
+  },
+  "hosting": {
+    "backend": "Render Free",
+    "website": "Vercel",
+    "database": "MongoDB Atlas",
+    "publicApiUrl": null,
+    "publicWebsiteUrl": null
+  },
+  "liveApkGenerated": false,
+  "existingApk": "2.1.0 Wi-Fi preview",
+  "git": {
+    "baseCommit": "7d601e786be5ae1951429fc3052c2cc9e20940a2",
+    "plannedNewCommits": 10,
+    "remotePush": "verify against GitHub main after the final commit"
+  }
+}

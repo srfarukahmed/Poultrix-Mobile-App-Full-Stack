@@ -1,0 +1,72 @@
+{
+  "date": "2026-11-29",
+  "frontend": {
+    "typecheck": "passed",
+    "unitTests": {
+      "passed": 50,
+      "failed": 0
+    },
+    "webExport": "passed",
+    "dependencyAuditVulnerabilities": 0
+  },
+  "backend": {
+    "typecheck": "passed",
+    "unitTests": {
+      "passed": 47,
+      "failed": 0
+    },
+    "productionBuild": "passed",
+    "productionDependencyAuditVulnerabilities": 0
+  },
+  "browser": {
+    "ui": {
+      "passed": 30,
+      "failed": 0
+    },
+    "expressMongoIntegration": {
+      "passed": 7,
+      "failed": 0
+    }
+  },
+  "atlas": {
+    "database": "poultrix",
+    "connected": true,
+    "replicaSet": true,
+    "transactionsSupported": true
+  },
+  "google": {
+    "project": "poultrix-516116",
+    "clients": [
+      "web",
+      "android"
+    ],
+    "publishingStatus": "testing",
+    "actualAccountLoginTested": false
+  },
+  "runtime": {
+    "physicalDeviceTested": false,
+    "emulatorBootSucceeded": false
+  },
+  "marketLiveChecks": {
+    "dam": "unavailable during check",
+    "tcb": "certificate chain validation failed"
+  },
+  "apk": {
+    "status": "build, signature and alignment verified",
+    "package": "com.poultrix.mobile",
+    "version": "2.1.0",
+    "backend": "http://192.168.0.244:5000/api/v1",
+    "versionCode": 3,
+    "bytes": 58697658,
+    "sha256": "e15f5e54b78b352cae08d4690db4b8727cc1b2dc3a34ee4e34f80724c5299570",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "debuggable": false,
+    "signatureScheme": "APK Signature Scheme v2",
+    "signingCertificateMatchesGoogleAndroidClient": true,
+    "unusedMicrophoneAndOverlayPermissionsAbsent": true
+  }
+}
