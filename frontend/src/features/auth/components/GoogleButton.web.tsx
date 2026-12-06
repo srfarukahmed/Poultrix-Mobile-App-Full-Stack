@@ -157,6 +157,8 @@ export function GoogleButton(props: GoogleButtonProps) {
       {enabled &&
         createElement("div", {
           ref: target,
+          "aria-hidden": !rendered || props.disabled ? true : undefined,
+          inert: !rendered || props.disabled ? true : undefined,
           style: {
             width: "100%",
             maxHeight: rendered ? undefined : 0,
