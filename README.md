@@ -100,4 +100,4 @@ Google sign-in is available on the landing, login and registration screens indep
 
 The original two-tone rooster mark is stored in `frontend/assets/rooster-mark.svg`. Run `node scripts/generate-brand-assets.mjs` after backend dependencies are installed to regenerate app icons and light/dark marks. No watermarked stock preview is bundled. Market prices has its own cash-icon navigation entry.
 
-Light and dark themes use a muted blue, navy and blue-grey palette inspired by [CarePulse](https://dribbble.com/shots/26432015-CarePulse-Mobile-App-for-Home-Healthcare), with rounded cards and controls. Farm and marketplace workflows remain specific to Poultrix.
+Light and dark themes use teal, mist and deep blue-green surfaces, inspired by the selected smart-home mobile reference. Compact cards, a two-column quick-action grid and clear focus states keep farm workflows readable. Bengali uses bundled Noto Sans Bengali (SIL Open Font License) with separate translations and larger line spacing; the font does not require a network request.

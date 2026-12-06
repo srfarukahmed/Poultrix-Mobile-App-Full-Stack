@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { Text as NativeText, type TextProps } from "react-native";
+import { Text as NativeText, StyleSheet, type TextProps } from "react-native";
+import { useFonts } from "expo-font";
 import type { Language } from "../../domain/types";
 import { translate } from "../../shared/i18n/translation";
 export { translate } from "../../shared/i18n/translation";
@@ -8,9 +9,13 @@ const Locale = createContext({
   language: "en" as Language,
   setLanguage: (_v: Language) => {},
   t: (v: string) => v,
+  banglaFont: undefined as string | undefined,
 });
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
   const [language, set] = useState<Language>("en");
+  const [fontsLoaded] = useFonts({
+    PoultrixBangla: require("../../../assets/fonts/NotoSansBengali.ttf"),
+  });
   useEffect(() => {
     AsyncStorage.getItem("poultrix.language.v2")
       .then((v) => {
@@ -24,7 +29,12 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
   };
   return (
     <Locale.Provider
-      value={{ language, setLanguage, t: (v) => translate(v, language) }}
+      value={{
+        language,
+        setLanguage,
+        t: (v) => translate(v, language),
+        banglaFont: fontsLoaded ? "PoultrixBangla" : undefined,
+      }}
     >
       {children}
     </Locale.Provider>
@@ -36,7 +46,25 @@ export function Text({
   raw = false,
   ...props
 }: TextProps & { raw?: boolean }) {
-  const { t, language } = useLocale();
+  const { t, language, banglaFont } = useLocale();
+  const flat = StyleSheet.flatten(props.style),
+    size = flat?.fontSize;
+  const readableBangla =
+    language === "bn"
+      ? {
+          fontFamily: banglaFont,
+          letterSpacing: 0,
+          ...(typeof size === "number"
+            ? {
+                fontSize: Math.max(size, 12),
+                lineHeight: Math.max(
+                  flat?.lineHeight || 0,
+                  Math.ceil(Math.max(size, 12) * 1.55),
+                ),
+              }
+            : {}),
+        }
+      : undefined;
   const output: React.ReactNode[] = [];
   let fragment = "";
   const flush = () => {
@@ -55,10 +83,7 @@ export function Text({
   });
   flush();
   return (
-    <NativeText
-      {...props}
-      style={[props.style, language === "bn" && { letterSpacing: 0 }]}
-    >
+    <NativeText {...props} style={[props.style, readableBangla]}>
       {raw ? children : output}
     </NativeText>
   );

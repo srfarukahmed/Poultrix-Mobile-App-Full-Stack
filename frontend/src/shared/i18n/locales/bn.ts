@@ -1074,6 +1074,7 @@ Google sign-in could not be verified.|গুগল পরিচয় যাচ�
 The active account changed.|সক্রিয় অ্যাকাউন্ট পরিবর্তিত হয়েছে।
 Choose account type|অ্যাকাউন্টের ধরন বেছে নিন
 Retry Google sign-in|গুগল দিয়ে আবার চেষ্টা করুন
+Light or dark. Saved on this device.|হালকা বা গাঢ়। পছন্দ এই ডিভাইসে সংরক্ষিত থাকে।
 `;
 export const bn: Record<string, string> = Object.fromEntries(
   pairs

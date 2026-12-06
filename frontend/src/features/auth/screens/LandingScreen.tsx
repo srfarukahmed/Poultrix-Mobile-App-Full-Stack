@@ -55,26 +55,26 @@ export function LandingScreen({
             flex: 1,
             justifyContent: "center",
             alignItems: "center",
-            gap: compact ? 13 : 20,
+            gap: compact ? 10 : 20,
           }}
         >
           <View
             style={{
-              width: compact ? 106 : 154,
-              height: compact ? 106 : 154,
+              width: compact ? 92 : 154,
+              height: compact ? 92 : 154,
               borderRadius: compact ? 36 : 50,
               backgroundColor: C.mint,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <ChickenLogo size={compact ? 82 : 118} variant="dark" decorative />
+            <ChickenLogo size={compact ? 72 : 118} variant="dark" decorative />
           </View>
           <View style={{ alignItems: "center" }}>
             <Text
               accessibilityRole="header"
               style={{
-                fontSize: compact ? 26 : 32,
+                fontSize: compact ? 24 : 32,
                 lineHeight: compact ? 34 : 41,
                 fontWeight: "800",
                 color: C.ink,
@@ -85,7 +85,7 @@ export function LandingScreen({
             </Text>
             <Text
               style={{
-                fontSize: compact ? 26 : 32,
+                fontSize: compact ? 24 : 32,
                 lineHeight: compact ? 34 : 41,
                 fontWeight: "800",
                 color: C.green,
@@ -155,12 +155,12 @@ export function LandingScreen({
           </View>
           <View style={{ flexDirection: "row", gap: 10 }}>
             <View style={{ flex: 1 }}>
-              <Button secondary onPress={onLogin}>
+              <Button secondary small onPress={onLogin}>
                 Log in
               </Button>
             </View>
             <View style={{ flex: 1 }}>
-              <Button secondary onPress={onRegister}>
+              <Button secondary small onPress={onRegister}>
                 Create account
               </Button>
             </View>

@@ -16,7 +16,7 @@ test("authenticated market UI requests selected date and basis, clears stale sel
       url = new URL(req.url());
     requested = req.url();
     authorized = /^Bearer /.test(req.headers().authorization || "");
-    const tcb = url.searchParams.get("source") === "tcb";
+    const saved = url.searchParams.get("market") === "262";
     if (url.searchParams.get("market") === "615") {
       await route.fulfill({
         status: 503,
@@ -26,19 +26,19 @@ test("authenticated market UI requests selected date and basis, clears stale sel
     }
     await route.fulfill({
       json: {
-        date: tcb ? "2025-01-14" : url.searchParams.get("date"),
+        date: saved ? "2025-01-14" : url.searchParams.get("date"),
         basis: url.searchParams.get("basis"),
-        market: tcb
+        market: saved
           ? {
-              id: "dhaka-city",
-              name: "Dhaka city markets",
-              nameBn: "ঢাকা মহানগরীর বাজার",
+              id: "262",
+              name: "Mirpur 1 Number Bazar",
+              nameBn: "মিরপুর ১ নম্বর বাজার",
             }
           : { id: "263", name: "Karwan Bazar", nameBn: "কারওয়ান বাজার" },
         fetchedAt: "2026-11-16T07:00:00Z",
-        stale: tcb,
-        sourceId: tcb ? "tcb" : "dam",
-        availability: tcb ? "source_unavailable" : "fresh",
+        stale: saved,
+        sourceId: "dam",
+        availability: saved ? "source_unavailable" : "fresh",
         status: "published",
         prices: [
           {
@@ -96,22 +96,22 @@ test("authenticated market UI requests selected date and basis, clears stale sel
   await expect(page.getByText("Farm-raised Hen", { exact: true })).toHaveCount(
     0,
   );
-  await page.getByRole("button", { name: "TCB", exact: true }).click();
+  await page.getByRole("button", { name: "Mirpur 1 Number Bazar", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Wholesale", exact: true }),
-  ).toHaveCount(0);
+  ).toBeVisible();
   await page
     .getByRole("button", { name: "Load official prices", exact: true })
     .click();
   await expect(
-    page.getByText("Dhaka city markets", { exact: true }),
-  ).toBeVisible();
+    page.getByText("Mirpur 1 Number Bazar", { exact: true }),
+  ).toHaveCount(2);
   await expect(
     page.getByText("Saved report · source currently unavailable", {
       exact: true,
     }),
   ).toBeVisible();
-  expect(requested).toContain("source=tcb");
-  expect(requested).toContain("market=dhaka-city");
-  expect(requested).toContain("basis=retail");
+  expect(requested).toContain("source=dam");
+  expect(requested).toContain("market=262");
+  expect(requested).toContain("basis=wholesale");
 });

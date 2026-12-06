@@ -807,12 +807,21 @@ export default function WorkspaceApp() {
       ]}
       key={label}
     >
-      <View style={[styles.row, { justifyContent: "space-between" }]}>
+      <View
+        style={[
+          styles.row,
+          {
+            justifyContent: "space-between",
+            alignItems: "flex-start",
+            minHeight: 42,
+          },
+        ]}
+      >
         <Text
           style={[
             styles.muted,
             tone && { color: C.onPrimary },
-            { fontSize: 12 },
+            { fontSize: 12, flex: 1 },
           ]}
         >
           {label}
@@ -828,25 +837,25 @@ export default function WorkspaceApp() {
                 ? 22
                 : 28,
           fontWeight: "700",
-          color: tone ? C.onPrimary : C.ink,
+          color:
+            label === "Active profit / loss" && /[-−]/.test(String(value))
+              ? C.red
+              : tone
+                ? C.onPrimary
+                : C.ink,
           marginTop: 18,
         }}
       >
         {value}
       </Text>
       {dashboardLinks[label] && (
-        <Text
-          style={[
-            styles.small,
-            {
-              color: tone ? C.onPrimary : C.green,
-              marginTop: 10,
-              fontWeight: "600",
-            },
-          ]}
-        >
-          View details →
-        </Text>
+        <View style={{ alignSelf: "flex-end", marginTop: 10 }}>
+          <Icon
+            name="arrow-forward"
+            size={14}
+            color={tone ? C.onPrimary : C.green}
+          />
+        </View>
       )}
     </Card>
   );
@@ -1245,45 +1254,6 @@ export default function WorkspaceApp() {
               <Text style={styles.error}>{storageError}</Text>
             </View>
           )}
-          <View
-            pointerEvents="none"
-            accessible={false}
-            style={{
-              position: "absolute",
-              top: 0,
-              bottom: 0,
-              left: 0,
-              right: 0,
-              overflow: "hidden",
-            }}
-          >
-            <View
-              style={{
-                position: "absolute",
-                top: 90,
-                right: -95,
-                width: 240,
-                height: 240,
-                borderRadius: 150,
-                backgroundColor: C.mint,
-                opacity: 0.45,
-              }}
-            />
-            <View
-              pointerEvents="none"
-              accessible={false}
-              style={{
-                position: "absolute",
-                bottom: 110,
-                left: -100,
-                width: 210,
-                height: 210,
-                borderRadius: 120,
-                backgroundColor: C.mint,
-                opacity: 0.24,
-              }}
-            />
-          </View>
           <ScrollView
             key={screen + "-" + user.id}
             contentContainerStyle={[styles.page, wide && { padding: 32 }]}

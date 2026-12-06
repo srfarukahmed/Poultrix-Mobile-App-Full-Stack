@@ -265,8 +265,7 @@ export function AppearancePanel() {
         <Text style={styles.h3}>Appearance</Text>
       </View>
       <Text style={[styles.muted, { marginBottom: 15 }]}>
-        Soft sky blue by day. Deep navy by night. Your preference stays saved on
-        this device.
+        Light or dark. Saved on this device.
       </Text>
       <Choices
         options={[
@@ -312,7 +311,8 @@ export function Field({
   error,
 }: any) {
   const { C, styles } = useVisuals();
-  const { t, language } = useLocale();
+  const { t, language, banglaFont } = useLocale();
+  const [focused, setFocused] = React.useState(false);
   const numericValue = numeric || String(label).includes("YYYY-MM-DD");
   return (
     <View style={{ gap: 7, marginBottom: 15 }}>
@@ -328,6 +328,8 @@ export function Field({
           onChange(numericValue ? asciiDigits(input) : input)
         }
         secureTextEntry={secure}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         keyboardType={numeric ? "decimal-pad" : "default"}
         autoCapitalize="none"
         placeholder={placeholder ? t(placeholder) : undefined}
@@ -335,6 +337,13 @@ export function Field({
         multiline={multiline}
         style={[
           styles.input,
+          focused && { borderColor: C.green },
+          language === "bn" && {
+            fontFamily: banglaFont,
+            fontSize: 15,
+            lineHeight: 24,
+            letterSpacing: 0,
+          },
           multiline && { minHeight: 85, textAlignVertical: "top" },
           error && { borderColor: C.red },
         ]}

@@ -122,6 +122,7 @@ export function DashboardScreen({
               "Live birds",
               activeStats.birds.toLocaleString(),
               "layers-outline",
+              true,
             )}
             {stat("Active batches", activeStats.active, "albums-outline")}
             {stat(
@@ -133,13 +134,11 @@ export function DashboardScreen({
               "Active batch revenue",
               money(activeStats.revenue),
               "trending-up-outline",
-              true,
             )}
             {stat(
               "Active profit / loss",
               money(activeStats.profit),
               "analytics-outline",
-              true,
             )}
             {stat(
               "Active batch mortality",
@@ -223,23 +222,28 @@ export function DashboardScreen({
                 )}
               </Card>
               {sectionHead("Quick actions")}
-              <View style={styles.wrap}>
+              <View style={styles.actionGrid}>
                 {[
-                  ["Add expense", "finance"],
-                  ["Feed inventory", "feed"],
-                  ["List a product", "products"],
-                  ["Market prices", "prices"],
-                ].map(([n, k]) => (
-                  <Button
-                    secondary
-                    small
+                  ["Add expense", "finance", "wallet-outline"],
+                  ["Feed inventory", "feed", "feed-sack"],
+                  ["List a product", "products", "sell-tag"],
+                  ["Market prices", "prices", "cash-outline"],
+                ].map(([n, k, icon]) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t(n)}
+                    style={({ pressed }) => [
+                      styles.actionTile,
+                      pressed && { opacity: 0.7 },
+                    ]}
                     key={k}
                     onPress={() =>
                       k === "finance" || k === "products" ? newForm(k) : go(k)
                     }
                   >
-                    {n}
-                  </Button>
+                    <Icon name={icon} size={20} />
+                    <Text style={[styles.label, { flex: 1 }]}>{n}</Text>
+                  </Pressable>
                 ))}
               </View>
             </View>

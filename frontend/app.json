@@ -2,7 +2,7 @@
   "expo": {
     "name": "Poultrix",
     "slug": "poultrix",
-    "version": "2.2.2",
+    "version": "2.3.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -37,6 +37,6 @@
       ],
       "expo-font"
     ],
-    "backgroundColor": "#E5EEF1"
+    "backgroundColor": "#E8F3F4"
   }
 }

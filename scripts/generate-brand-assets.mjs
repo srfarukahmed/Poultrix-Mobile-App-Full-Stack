@@ -8,8 +8,8 @@ const require = createRequire(
 const sharp = require("sharp");
 const svg = fs.readFileSync(new URL("rooster-mark.svg", root), "utf8");
 const dark = svg
-  .replaceAll("#E5EEF1", "#0C2844")
-  .replaceAll('#0C2844"/>', '#E5EEF1"/>');
+  .replaceAll("#E4F5F0", "#123F49")
+  .replaceAll('#123F49"/>', '#E4F5F0"/>');
 await sharp(Buffer.from(svg))
   .resize(512, 512)
   .png()
@@ -23,7 +23,7 @@ const foreground = await sharp(Buffer.from(svg))
   .png()
   .toBuffer();
 await sharp({
-  create: { width: 1024, height: 1024, channels: 4, background: "#0C2844" },
+  create: { width: 1024, height: 1024, channels: 4, background: "#123F49" },
 })
   .composite([{ input: foreground, left: 162, top: 162 }])
   .png()
