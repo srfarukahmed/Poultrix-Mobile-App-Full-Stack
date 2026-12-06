@@ -1,6 +1,6 @@
 {
   "name": "poultrix",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "private": true,
   "main": "index.ts",
   "scripts": {

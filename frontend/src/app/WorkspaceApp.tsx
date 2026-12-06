@@ -1226,9 +1226,16 @@ export default function WorkspaceApp() {
                 onPress={() => go("Profile")}
                 style={styles.avatar}
               >
-                <Text style={{ fontWeight: "700", color: C.green }}>
-                  {t(user.name).charAt(0)}
-                </Text>
+                {user.photo ? (
+                  <Image
+                    source={{ uri: user.photo }}
+                    style={{ width: 40, height: 40, borderRadius: 14 }}
+                  />
+                ) : (
+                  <Text style={{ fontWeight: "700", color: C.green }}>
+                    {t(user.name).charAt(0)}
+                  </Text>
+                )}
               </Pressable>
             </View>
           </View>
