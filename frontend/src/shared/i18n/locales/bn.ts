@@ -929,6 +929,7 @@ Thunderstorm|বজ্রসহ বৃষ্টি
 Loading|অপেক্ষা করুন
 Submitting changes|পরিবর্তন জমা দেওয়া হচ্ছে
 Changes saved|পরিবর্তন সংরক্ষিত
+Dismiss notification|বার্তা বন্ধ করুন
 Changes were not saved. Try again.|পরিবর্তন সংরক্ষিত হয়নি। আবার চেষ্টা করুন।
 Server workspace|সার্ভারের কর্মক্ষেত্র
 Demo workspace|প্রদর্শনী কর্মক্ষেত্র

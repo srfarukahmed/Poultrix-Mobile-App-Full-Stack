@@ -27,6 +27,6 @@ test("live app configuration rejects Wi-Fi builds and accepts a public API",()=>
   process.env.POULTRIX_REQUIRE_HTTPS="true";process.env.EXPO_PUBLIC_DATA_MODE="api";process.env.EXPO_PUBLIC_ALLOW_LOCAL_API="false";
   for(const url of ["http://192.168.0.244:5000/api/v1","https://172.16.0.1/api/v1","https://localhost/api/v1","https://actual-api.onrender.com/extra"]){process.env.EXPO_PUBLIC_API_BASE_URL=url;assert.throws(()=>build({config:{}}));}
   process.env.EXPO_PUBLIC_API_BASE_URL="https://actual-api.onrender.com/api/v1";
-  const config=build({config:{}});assert.equal(config.version,"2.3.0");assert.equal(config.android.versionCode,7);
+  const config=build({config:{}});assert.equal(config.version,"2.3.1");assert.equal(config.android.versionCode,8);
  }finally{for(const k of keys){if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k];}}
 });

@@ -72,6 +72,7 @@ import {
 } from "./navigation/routes";
 import { Text, useLocale } from "./providers/LocaleProvider";
 import type { Row, WorkspaceController } from "./WorkspaceController";
+import { useTransientToast } from "../shared/ui/useTransientToast";
 const KEY = "poultrix.frontend.v1";
 export default function WorkspaceApp() {
   const [authForm, setAuthForm] = useState<AuthDraft>({
@@ -169,7 +170,6 @@ export default function WorkspaceApp() {
   const [db, setDbState] = useState<any>(null),
     [userId, setUserId] = useState<string | null>(null),
     [screen, setScreen] = useState("Dashboard"),
-    [toast, setToast] = useState(""),
     [form, setForm] = useState<any>(null),
     [detail, setDetail] = useState<any>(null),
     [search, setSearch] = useState(""),
@@ -180,6 +180,7 @@ export default function WorkspaceApp() {
   const [authMode, setAuthMode] = useState<AuthRoute>("landing"),
     [draft, setDraft] = useState<Record<string, any>>({}),
     [authError, setAuthError] = useState("");
+  const [toast, setToast, showToast] = useTransientToast();
   const { width } = useWindowDimensions();
   const pendingFilter = useRef<string | null>(null);
   const pendingSearch = useRef<string | null>(null);
@@ -257,7 +258,6 @@ export default function WorkspaceApp() {
     });
     return () => listener.remove();
   }, [user?.id, authMode, screen, filter, search]);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const saving = useRef(Promise.resolve());
   const tr = t;
   useEffect(() => {
@@ -326,20 +326,12 @@ export default function WorkspaceApp() {
     pendingFilter.current = null;
     setDetail(null);
   }, [screen, userId]);
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    [],
-  );
   const notify = (message: string) => {
     setToast(
       config.mode === "api" && pendingRequest.current
         ? "Submitting changes"
         : message,
     );
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setToast(""), 4000);
   };
   const act = (fn: () => any, success = "Saved successfully") => {
     if (config.mode === "api" && pendingRequest.current) {
@@ -503,28 +495,26 @@ export default function WorkspaceApp() {
   ) => {
     if (pdfBusy.current) return;
     pdfBusy.current = true;
-    if (timer.current) clearTimeout(timer.current);
     try {
-      setToast("Generating PDF…");
+      showToast("Generating PDF…", 0);
       const result = await exportPdf({
         title,
         sections,
         subtitle,
         language: lang,
       });
-      setToast(
+      showToast(
         result === "saved"
           ? "PDF saved"
           : result === "shared"
             ? "Save the PDF from the share menu."
             : "PDF save cancelled",
+        6000,
       );
     } catch (error) {
-      setToast(error instanceof Error ? error.message : "Export failed");
+      showToast(error instanceof Error ? error.message : "Export failed", 6000);
     } finally {
       pdfBusy.current = false;
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => setToast(""), 6000);
     }
   };
   const exportData = async (key?: string) => {
@@ -1320,6 +1310,15 @@ export default function WorkspaceApp() {
           <Text style={{ color: C.heroText, flexShrink: 1, fontSize: 13 }}>
             {toast}
           </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("Dismiss notification")}
+            hitSlop={12}
+            onPress={() => setToast("")}
+            style={{ padding: 6 }}
+          >
+            <Icon name="close-outline" color={C.heroText} size={22} />
+          </Pressable>
         </View>
       )}
       <Modal
