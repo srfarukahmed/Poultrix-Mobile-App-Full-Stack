@@ -326,7 +326,7 @@ export function createStyles(C: Palette) {
       paddingBottom: 9,
     },
     bottomItem: { alignItems: "center", gap: 3, flex: 1 },
-    navIcon: { paddingHorizontal: 17, paddingVertical: 7, borderRadius: 20 },
+    navIcon: { paddingHorizontal: 11, paddingVertical: 7, borderRadius: 20 },
     footer: {
       marginTop: 35,
       paddingTop: 18,

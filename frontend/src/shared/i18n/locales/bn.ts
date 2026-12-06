@@ -226,7 +226,6 @@ Invalid local data|স্থানীয় তথ্য সঠিক নয়
 Unable to open source|তথ্যসূত্র খোলা যাচ্ছে না
 Unable to open website|ওয়েবসাইট খোলা যাচ্ছে না
 Poultrix|পোল্ট্রিক্স
-Poultrix.|পোল্ট্রিক্স।
 Poultrix · Frontend demonstration|পোল্ট্রিক্স · প্রদর্শনী সংস্করণ
 Dashboard|ড্যাশবোর্ড
 My farm|আমার খামার
@@ -1073,6 +1072,8 @@ Create an account and choose Farmer, Seller or Buyer first.|প্রথমে �
 Google sign-in is not configured yet.|গুগল সংযোগ প্রস্তুত হয়নি।
 Google sign-in could not be verified.|গুগল পরিচয় যাচাই করা যায়নি।
 The active account changed.|সক্রিয় অ্যাকাউন্ট পরিবর্তিত হয়েছে।
+Choose account type|অ্যাকাউন্টের ধরন বেছে নিন
+Retry Google sign-in|গুগল দিয়ে আবার চেষ্টা করুন
 `;
 export const bn: Record<string, string> = Object.fromEntries(
   pairs

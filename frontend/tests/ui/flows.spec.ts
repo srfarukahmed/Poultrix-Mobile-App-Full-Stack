@@ -7,16 +7,30 @@ const enter = async (page: any, role: string) => {
     page.getByText(`${role.toUpperCase()} WORKSPACE`, { exact: true }).first(),
   ).toBeVisible();
 };
-test("saving a product does not open its details or nest buttons", async ({ page }) => {
+test("saving a product does not open its details or nest buttons", async ({
+  page,
+}) => {
   const invalid: string[] = [];
-  page.on("console", message => { if (/Unexpected text node|cannot be a descendant/.test(message.text())) invalid.push(message.text()); });
+  page.on("console", (message) => {
+    if (/Unexpected text node|cannot be a descendant/.test(message.text()))
+      invalid.push(message.text());
+  });
   await enter(page, "Buyer");
   await page.getByRole("button", { name: "Marketplace", exact: true }).click();
-  const first = page.getByRole("button", { name: "Save product", exact: true }).first();
+  const first = page
+    .getByRole("button", { name: "Save product", exact: true })
+    .first();
   await first.click();
-  await expect(page.getByRole("button", { name: "Unsave product", exact: true }).first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "Close details", exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Unsave product", exact: true }).first().click();
+  await expect(
+    page.getByRole("button", { name: "Unsave product", exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Close details", exact: true }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Unsave product", exact: true })
+    .first()
+    .click();
   expect(invalid).toEqual([]);
 });
 
@@ -190,7 +204,10 @@ test("admin publishes a source-attributed price and manages categories", async (
 }) => {
   await enter(page, "Admin");
   await page.getByText("Management", { exact: true }).click();
-  await page.getByText("Market prices", { exact: true }).click();
+  await page
+    .getByTestId("primary-navigation")
+    .getByRole("button", { name: "Market prices", exact: true })
+    .click();
   await page.getByRole("button", { name: "Add price", exact: true }).click();
   for (const [name, value] of [
     ["Product and grade", "Demo broiler quote"],
@@ -276,7 +293,10 @@ test("admin moderation requires a reason and market prices have no fabricated da
     page.getByText("Listing queue is clear", { exact: true }),
   ).toBeVisible();
   await page.getByText("Management", { exact: true }).click();
-  await page.getByText("Market prices", { exact: true }).click();
+  await page
+    .getByTestId("primary-navigation")
+    .getByRole("button", { name: "Market prices", exact: true })
+    .click();
   await expect(
     page.getByText("No reference prices published", { exact: true }),
   ).toBeVisible();

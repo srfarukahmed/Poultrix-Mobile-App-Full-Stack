@@ -65,7 +65,7 @@ export function AuthHeader({ onBack }: { onBack?: () => void }) {
             letterSpacing: -0.8,
           }}
         >
-          Poultrix.
+          Poultrix
         </Text>
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 7 }}>

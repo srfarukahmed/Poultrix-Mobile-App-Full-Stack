@@ -15,8 +15,14 @@ export function LoginScreen({
   onBack,
   onRegister,
   onRecovery,
-  onGoogle,onGoogleError,
-}: AuthFormProps & { onRegister: () => void; onRecovery: () => void; onGoogle:(proof:GoogleProof)=>Promise<void>;onGoogleError:(message:string)=>void }) {
+  onGoogle,
+  onGoogleError,
+}: AuthFormProps & {
+  onRegister: () => void;
+  onRecovery: () => void;
+  onGoogle: (proof: GoogleProof) => Promise<void>;
+  onGoogleError: (message: string) => void;
+}) {
   const [visible, setVisible] = useState(false),
     { C } = useTheme(),
     { t } = useLocale();
@@ -60,7 +66,11 @@ export function LoginScreen({
         {busy ? "Signing in…" : "Sign in"}
       </Button>
       <View style={{ alignItems: "center", marginTop: 22 }}>
-        <GoogleButton disabled={busy} onProof={onGoogle} onError={onGoogleError} />
+        <GoogleButton
+          disabled={busy}
+          onProof={onGoogle}
+          onError={onGoogleError}
+        />
         <Text style={{ fontSize: 12, color: C.muted }}>New to Poultrix?</Text>
         <AuthLink onPress={onRegister}>Create account</AuthLink>
       </View>

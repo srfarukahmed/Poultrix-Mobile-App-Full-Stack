@@ -85,15 +85,24 @@ export default function WorkspaceApp() {
   const [pending, setPending] = useState(false),
     [apiError, setApiError] = useState("");
   const pendingRequest = useRef(false);
-  function setDb(next: Workspace,complete?:(saved:boolean,error?:string)=>void) {
+  function setDb(
+    next: Workspace,
+    complete?: (saved: boolean, error?: string) => void,
+  ) {
     if (config.mode === "demo") {
       setDbState(next);
       complete?.(true);
       return;
     }
-    if (pendingRequest.current || !db) { complete?.(false,"Wait for the current change to finish."); return; }
+    if (pendingRequest.current || !db) {
+      complete?.(false, "Wait for the current change to finish.");
+      return;
+    }
     const changes = changesBetween(db, next);
-    if (!changes.length) {complete?.(true);return;}
+    if (!changes.length) {
+      complete?.(true);
+      return;
+    }
     pendingRequest.current = true;
     setPending(true);
     setApiError("");
@@ -112,9 +121,9 @@ export default function WorkspaceApp() {
         complete?.(true);
       })
       .catch(async (error) => {
-        if(error.code==="SESSION_CHANGED")return;
+        if (error.code === "SESSION_CHANGED") return;
         setApiError(error.message);
-        complete?.(false,error.message);
+        complete?.(false, error.message);
         if (error.status === 401) {
           setAuthError(error.message);
           setUserId(null);
@@ -131,7 +140,10 @@ export default function WorkspaceApp() {
         setPending(false);
       });
   }
-  async function apiSession(operation: Promise<SessionResponse>) {
+  async function apiSession(
+    operation: Promise<SessionResponse>,
+    rethrow = false,
+  ) {
     setPending(true);
     setAuthError("");
     try {
@@ -147,6 +159,7 @@ export default function WorkspaceApp() {
           ? error.message
           : "Unable to reach the server. Check your connection and try again.",
       );
+      if (rethrow) throw error;
     } finally {
       setPending(false);
     }
@@ -320,12 +333,19 @@ export default function WorkspaceApp() {
     [],
   );
   const notify = (message: string) => {
-    setToast(config.mode === "api" && pendingRequest.current ? "Submitting changes" : message);
+    setToast(
+      config.mode === "api" && pendingRequest.current
+        ? "Submitting changes"
+        : message,
+    );
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setToast(""), 4000);
   };
   const act = (fn: () => any, success = "Saved successfully") => {
-    if(config.mode === "api" && pendingRequest.current){notify("Wait for the current change to finish.");return false;}
+    if (config.mode === "api" && pendingRequest.current) {
+      notify("Wait for the current change to finish.");
+      return false;
+    }
     try {
       const next = fn();
       if (next) setDb(next);
@@ -375,9 +395,15 @@ export default function WorkspaceApp() {
   const saveForm = () => {
     try {
       let next = saveRecord(db, user, form.key, form.values, form.id);
-      setDb(next,(saved,error)=>{
-        if(saved){setForm(null);setDetail(null);notify("Record saved");}
-        else setModalError(error || "Record could not be saved. Please try again.");
+      setDb(next, (saved, error) => {
+        if (saved) {
+          setForm(null);
+          setDetail(null);
+          notify("Record saved");
+        } else
+          setModalError(
+            error || "Record could not be saved. Please try again.",
+          );
       });
     } catch (e: any) {
       setModalError(e.message);
@@ -425,8 +451,12 @@ export default function WorkspaceApp() {
       if (!result.canceled) {
         const a = result.assets[0];
         if (config.mode === "api") {
-          const payload=await prepareImageUpload(a);
-          const uploaded = await request<{ url: string }>("/media", "POST",payload);
+          const payload = await prepareImageUpload(a);
+          const uploaded = await request<{ url: string }>(
+            "/media",
+            "POST",
+            payload,
+          );
           if (!/^https?:\/\//.test(uploaded?.url || ""))
             throw new Error("Invalid server response.");
           onChange(uploaded.url);
@@ -438,8 +468,12 @@ export default function WorkspaceApp() {
             : a.uri,
         );
       }
-    } catch(error) {
-      notify(error instanceof Error ? error.message : "Image selection is unavailable on this device.");
+    } catch (error) {
+      notify(
+        error instanceof Error
+          ? error.message
+          : "Image selection is unavailable on this device.",
+      );
     }
   };
   const exportText = async (name: string, text: string, mime = "text/csv") => {
@@ -662,7 +696,15 @@ export default function WorkspaceApp() {
   if (!user)
     return (
       <PublicNavigator
-        onGoogle={(proof,register)=>apiSession(api.google({...proof,...(register?{role:authForm.role}:{})}))}
+        onGoogle={(proof, register) =>
+          apiSession(
+            api.google({
+              ...proof,
+              ...(register ? { role: authForm.role } : {}),
+            }),
+            true,
+          )
+        }
         onGoogleError={setAuthError}
         route={authMode}
         setRoute={navigateAuth}
@@ -915,7 +957,9 @@ export default function WorkspaceApp() {
     navigationFuture.current = [];
   }
   const screenProps: WorkspaceController = {
-    refreshWorkspace: async () => { if(config.mode === "api") setDbState(await api.workspace()); },
+    refreshWorkspace: async () => {
+      if (config.mode === "api") setDbState(await api.workspace());
+    },
     C,
     act,
     ask,
@@ -1055,14 +1099,12 @@ export default function WorkspaceApp() {
     >
       <View style={{ flex: 1, flexDirection: "row" }}>
         {wide && (
-          <View style={styles.sidebar}>
+          <View testID="primary-navigation" style={styles.sidebar}>
             <View style={[styles.row, { marginBottom: 34 }]}>
               <View style={[styles.logo, { backgroundColor: C.green }]}>
                 <ChickenLogo size={34} />
               </View>
-              <Text style={styles.brand}>
-                Poultrix<Text style={{ color: C.green }}>.</Text>
-              </Text>
+              <Text style={styles.brand}>Poultrix</Text>
             </View>
             <Text style={[styles.eyebrow, { marginBottom: 15 }]}>
               WORKSPACE
@@ -1148,7 +1190,7 @@ export default function WorkspaceApp() {
                 >
                   <ChickenLogo size={28} />
                 </View>
-                <Text style={[styles.brand, { fontSize: 22 }]}>Poultrix.</Text>
+                <Text style={[styles.brand, { fontSize: 22 }]}>Poultrix</Text>
               </View>
             ) : (
               <Text style={styles.muted}>
@@ -1255,7 +1297,7 @@ export default function WorkspaceApp() {
           </ScrollView>
           {!wide && (
             <SafeAreaView edges={["bottom"]} style={styles.bottomWrap}>
-              <View style={styles.bottomNav}>
+              <View testID="bottom-navigation" style={styles.bottomNav}>
                 {nav[user.role].map(([n, ic]: any) => (
                   <Pressable
                     accessibilityRole="button"
@@ -1278,9 +1320,13 @@ export default function WorkspaceApp() {
                       />
                     </View>
                     <Text
-                      numberOfLines={1}
+                      numberOfLines={2}
                       style={{
                         fontSize: 9,
+                        lineHeight: 12,
+                        minHeight: 24,
+                        maxWidth: 60,
+                        textAlign: "center",
                         color: activeNav === n ? C.green : C.muted,
                         fontWeight: activeNav === n ? "700" : "500",
                       }}
@@ -1576,7 +1622,3 @@ export default function WorkspaceApp() {
     </SafeAreaView>
   );
 }
-
-
-
-

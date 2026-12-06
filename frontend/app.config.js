@@ -11,7 +11,7 @@ module.exports = ({ config }) => {
     version: require("./package.json").version,
     scheme: "poultrix",
     icon: "./assets/icon.png",
-    android: { ...config.android, versionCode: 5, adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#0079AE" } },
+    android: { ...config.android, versionCode: 6, adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#0C2844" } },
     ios: { ...config.ios, bundleIdentifier: "com.poultrix.mobile" },
     plugins: [
       ...(config.plugins || []),

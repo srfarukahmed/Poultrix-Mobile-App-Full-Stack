@@ -96,4 +96,8 @@ Production SMTP is not configured; recovery-email delivery needs a real SMTP pro
 
 ## Appearance
 
+Google sign-in is available on the landing, login and registration screens independently of the password form. A first-time Google user chooses Farmer, Seller or Buyer without entering a manual registration form. Google proofs waiting for role selection stay in memory only; expired proofs require a fresh Google sign-in.
+
+The original two-tone rooster mark is stored in `frontend/assets/rooster-mark.svg`. Run `node scripts/generate-brand-assets.mjs` after backend dependencies are installed to regenerate app icons and light/dark marks. No watermarked stock preview is bundled. Market prices has its own cash-icon navigation entry.
+
 Light and dark themes use a muted blue, navy and blue-grey palette inspired by [CarePulse](https://dribbble.com/shots/26432015-CarePulse-Mobile-App-for-Home-Healthcare), with rounded cards and controls. Farm and marketplace workflows remain specific to Poultrix.

@@ -5,17 +5,27 @@ import { useTheme } from "../../../app/providers/ThemeProvider";
 import ChickenLogo from "../../../shared/branding/ChickenLogo";
 import { Button, Icon } from "../../../shared/ui";
 import { AuthHeader, useAuthViewport } from "../components/AuthLayout";
+import { AuthMessage } from "../components/AuthLayout";
+import { GoogleButton, type GoogleProof } from "../components/GoogleButton";
 
 export function LandingScreen({
   onLogin,
   onRegister,
   onDemo,
   demo,
+  onGoogle,
+  onGoogleError,
+  busy,
+  error,
 }: {
   onLogin: () => void;
   onRegister: () => void;
   onDemo: () => void;
   demo: boolean;
+  onGoogle: (proof: GoogleProof) => Promise<void>;
+  onGoogleError: (message: string) => void;
+  busy: boolean;
+  error: string;
 }) {
   const { C } = useTheme(),
     { t } = useLocale(),
@@ -58,7 +68,7 @@ export function LandingScreen({
               justifyContent: "center",
             }}
           >
-            <ChickenLogo size={compact ? 82 : 118} decorative />
+            <ChickenLogo size={compact ? 82 : 118} variant="dark" decorative />
           </View>
           <View style={{ alignItems: "center" }}>
             <Text
@@ -135,10 +145,26 @@ export function LandingScreen({
           </View>
         </View>
         <View style={{ gap: 10, paddingTop: 12 }}>
-          <Button onPress={onLogin}>Log in</Button>
-          <Button secondary onPress={onRegister}>
-            Create account
-          </Button>
+          <AuthMessage message={error} />
+          <View style={{ alignItems: "center" }}>
+            <GoogleButton
+              disabled={busy}
+              onProof={onGoogle}
+              onError={onGoogleError}
+            />
+          </View>
+          <View style={{ flexDirection: "row", gap: 10 }}>
+            <View style={{ flex: 1 }}>
+              <Button secondary onPress={onLogin}>
+                Log in
+              </Button>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button secondary onPress={onRegister}>
+                Create account
+              </Button>
+            </View>
+          </View>
           {demo && (
             <Pressable
               accessibilityRole="button"

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Poultrix",
     "slug": "poultrix",
-    "version": "2.2.1",
+    "version": "2.2.2",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -17,7 +17,8 @@
     },
     "web": {
       "bundler": "metro",
-      "name": "Poultrix"
+      "name": "Poultrix",
+      "favicon": "./assets/icon.png"
     },
     "plugins": [
       [
@@ -36,6 +37,6 @@
       ],
       "expo-font"
     ],
-    "backgroundColor": "#EAF5FC"
+    "backgroundColor": "#E5EEF1"
   }
 }

@@ -49,7 +49,7 @@ test("Bengali and English interfaces stay separate across navigation, forms and 
   await page
     .getByRole("button", { name: "Change navigation language", exact: true })
     .click();
-  await expect(page.getByText("পোল্ট্রিক্স.", { exact: true })).toBeVisible();
+  await expect(page.getByText("পোল্ট্রিক্স", { exact: true })).toBeVisible();
   let text = await page.locator("body").innerText();
   expect(text.replace(/\b(?:AM|PM)\b/g, "").match(/[A-Za-z]+/g)).toBeNull();
   for (const label of [

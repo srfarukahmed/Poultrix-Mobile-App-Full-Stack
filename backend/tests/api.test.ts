@@ -1151,6 +1151,9 @@ test("Google sign-in verifies proof, consumes the nonce once and cannot grant or
     return {idToken:"g".repeat(120),challengeId:r.body.challengeId};
   };
   const first=await proof();
+  const chooseRole=await request(googleApp).post("/api/v1/auth/google").send(first);
+  assert.equal(chooseRole.status,422);assert.equal(chooseRole.body.error.code,"GOOGLE_ROLE_REQUIRED");
+  assert.ok(await GoogleChallenges.findById(first.challengeId));
   let result=await request(googleApp).post("/api/v1/auth/google").send({...first,role:"Farmer"});
   assert.equal(result.status,200,JSON.stringify(result.body));assert.equal(result.body.user.role,"Farmer");assert.equal(result.body.user.signInMethod,"google");
   assert.equal(result.body.user.googleConnected,true);assert.ok(!JSON.stringify(result.body.workspace).includes("google-new-account-1"));

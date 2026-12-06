@@ -8,8 +8,11 @@ export interface AuthDraft {
   role: "Farmer" | "Seller" | "Buyer";
 }
 export interface PublicNavigatorProps {
-  onGoogle: (proof:{idToken:string;challengeId:string},register:boolean)=>Promise<void>;
-  onGoogleError: (message:string)=>void;
+  onGoogle: (
+    proof: { idToken: string; challengeId: string },
+    register: boolean,
+  ) => Promise<void>;
+  onGoogleError: (message: string) => void;
   route: AuthRoute;
   onBack: () => void;
   setRoute: (route: AuthRoute) => void;

@@ -13,7 +13,7 @@ test("capitalized brand, chicken logo, light/dark toggle and saved preference", 
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
-  await expect(page.getByText("Poultrix.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Poultrix", { exact: true })).toBeVisible();
   await expect(
     page.getByRole("img", { name: "Poultrix chicken logo" }),
   ).toBeVisible();
@@ -67,6 +67,26 @@ test("farmer dashboard metric cards, headings and alerts open their features", a
     await expect(page.getByText(heading, { exact: true }).last()).toBeVisible();
     await page.getByRole("button", { name: "Dashboard", exact: true }).click();
   }
+});
+
+test("market prices has a dedicated mobile navigation tab without overflow", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await enter(page);
+  const tab = page
+    .getByTestId("bottom-navigation")
+    .getByRole("button", { name: "Market prices", exact: true });
+  await expect(tab).toBeVisible();
+  await tab.click();
+  await expect(
+    page.getByText("Official market prices", { exact: true }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
 });
 test("seller, buyer and admin dashboard summaries navigate within their role", async ({
   page,

@@ -13,11 +13,23 @@ export function RegistrationScreen({
   onSubmit,
   onBack,
   onLogin,
-  onGoogle,onGoogleError,
-}: AuthFormProps & { onLogin: () => void;onGoogle:(proof:GoogleProof)=>Promise<void>;onGoogleError:(message:string)=>void }) {
+  onGoogle,
+  onGoogleError,
+}: AuthFormProps & {
+  onLogin: () => void;
+  onGoogle: (proof: GoogleProof) => Promise<void>;
+  onGoogleError: (message: string) => void;
+}) {
   const { C } = useTheme();
   return (
     <AuthLayout title="Create account" onBack={onBack}>
+      <View style={{ marginBottom: 24 }}>
+        <GoogleButton
+          disabled={busy}
+          onProof={onGoogle}
+          onError={onGoogleError}
+        />
+      </View>
       <Field
         label="Full name"
         value={form.name}
@@ -55,7 +67,6 @@ export function RegistrationScreen({
         {busy ? "Creating account…" : "Create account"}
       </Button>
       <View style={{ alignItems: "center", marginTop: 22 }}>
-        <GoogleButton disabled={busy} onProof={onGoogle} onError={onGoogleError}/>
         <Text style={{ fontSize: 12, color: C.muted }}>
           Already have an account?
         </Text>

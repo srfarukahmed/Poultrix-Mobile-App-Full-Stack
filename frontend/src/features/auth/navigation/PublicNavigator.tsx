@@ -5,10 +5,18 @@ import { LoginScreen } from "../screens/LoginScreen";
 import { RecoveryScreen } from "../screens/RecoveryScreen";
 import { RegistrationScreen } from "../screens/RegistrationScreen";
 import type { AuthDraft, AuthRoute, PublicNavigatorProps } from "../types";
+import { ApiError } from "../../../services/api";
+import { AuthLayout, AuthMessage } from "../components/AuthLayout";
+import { GoogleButton, type GoogleProof } from "../components/GoogleButton";
+import { Choices, Button } from "../../../shared/ui";
 export function PublicNavigator(props: PublicNavigatorProps) {
   const [validation, setValidation] = useState("");
+  const [googleNeedsRole, setGoogleNeedsRole] = useState(false);
+  const [roleProof, setRoleProof] = useState<GoogleProof | null>(null);
   const navigate = (route: AuthRoute) => {
     setValidation("");
+    setGoogleNeedsRole(false);
+    setRoleProof(null);
     props.clearError();
     props.setRoute(route);
   };
@@ -48,8 +56,31 @@ export function PublicNavigator(props: PublicNavigatorProps) {
     }
     props.onLogin();
   };
+  const google = async (proof: GoogleProof) => {
+    setValidation("");
+    props.clearError();
+    try {
+      await props.onGoogle(
+        proof,
+        props.route === "register" || googleNeedsRole,
+      );
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "GOOGLE_ROLE_REQUIRED") {
+        props.clearError();
+        setGoogleNeedsRole(true);
+        setRoleProof(proof);
+      } else {
+        setRoleProof(null);
+        props.onGoogleError(
+          error instanceof Error
+            ? error.message
+            : "Google sign-in could not be completed.",
+        );
+      }
+    }
+  };
   const formProps = {
-    onGoogle: (proof:{idToken:string;challengeId:string})=>props.onGoogle(proof,props.route==="register"),
+    onGoogle: google,
     onGoogleError: props.onGoogleError,
     form: props.form,
     update,
@@ -58,6 +89,40 @@ export function PublicNavigator(props: PublicNavigatorProps) {
     onSubmit: submit,
     onBack: props.onBack,
   };
+  if (googleNeedsRole)
+    return (
+      <AuthLayout
+        title="Choose account type"
+        onBack={() => {
+          setGoogleNeedsRole(false);
+          setRoleProof(null);
+          props.clearError();
+        }}
+      >
+        <Choices
+          options={["Farmer", "Seller", "Buyer"]}
+          value={props.form.role}
+          onChange={(role: AuthDraft["role"]) => update("role", role)}
+        />
+        {roleProof ? (
+          <Button
+            secondary
+            icon="logo-google"
+            disabled={props.busy}
+            onPress={() => void google(roleProof)}
+          >
+            Continue with Google
+          </Button>
+        ) : (
+          <GoogleButton
+            disabled={props.busy}
+            onProof={google}
+            onError={props.onGoogleError}
+          />
+        )}
+        <AuthMessage message={props.error} />
+      </AuthLayout>
+    );
   switch (props.route) {
     case "login":
       return (
@@ -95,6 +160,10 @@ export function PublicNavigator(props: PublicNavigatorProps) {
           onRegister={() => navigate("register")}
           onDemo={() => navigate("demo")}
           demo={props.demo}
+          onGoogle={google}
+          onGoogleError={props.onGoogleError}
+          busy={props.busy}
+          error={props.error}
         />
       );
   }
