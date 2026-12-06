@@ -23,7 +23,14 @@ jobs:
         working-directory: ${{ matrix.directory }}
       - run: npm test
         working-directory: ${{ matrix.directory }}
+      - run: npm audit --omit=dev
+        working-directory: ${{ matrix.directory }}
       - if: matrix.directory == 'backend'
         run: npm run build
         working-directory: backend
       - run: node --test scripts/tests/deployment.test.mjs
+      - if: matrix.directory == 'frontend'
+        run: npm run build:web:production
+        working-directory: frontend
+        env:
+          EXPO_PUBLIC_API_BASE_URL: https://poultrix-api-4w30.onrender.com/api/v1

@@ -84,6 +84,14 @@ npm run build:web:production
 
 Backend tests use disposable MongoDB replica sets, not the configured customer database. Their initial run may download a MongoDB test binary. A trusted existing binary can be provided through `MONGOMS_SYSTEM_BINARY`.
 
+GitHub Actions runs TypeScript checks, unit/integration tests, production dependency audits, deployment checks, the backend build and the frontend production web export on every push and pull request. Browser checks run separately with `npm run test:ui`.
+
+## Live sample workspace
+
+Owner-provisioned sample accounts and their records are stored in the live Atlas database, so the website and APK show the same data after login. Existing farmer records were preserved. The added dataset includes four active production batches and one closed cycle, linked feed/medicine use, daily observations, eggs, finance, tasks, sample product listings, orders, payments, weight settlement, reviews, saved items and a support case. Sample listings and transactions are labelled as demonstrations.
+
+Passwords, account exports, database dumps and private provisioning scripts are not source code and are not committed. Back up Atlas and GridFS separately. Do not run `seed:demo` against a populated live database; that command requires an empty account collection.
+
 ## Deployment and storage
 
 Render uses `backend/`, Node 24, `npm ci --include=dev && npm run build`, `npm start`, and `/ready` as its health check. Vercel uses `frontend/` and the committed `vercel.json`. Set production environment variables in each service; server secrets belong only on the backend. MongoDB Atlas must allow the backend's outbound connection and support transactions.
